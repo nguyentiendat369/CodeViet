@@ -1,0 +1,684 @@
+{
+  "lessons": [
+    {
+      "LessonId": 11,
+      "Title": "Lớp và đối tượng",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        var p = new SanPham();\n        p.DonGia = int.Parse(Console.ReadLine());\n        p.SoLuong = int.Parse(Console.ReadLine());\n        Console.WriteLine(p.ThanhTien());\n    }\n}\nclass SanPham\n{\n    public int DonGia;\n    public int SoLuong;\n    public long ThanhTien() { return (long)DonGia * SoLuong; }\n}",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "12000\n3",
+          "ExpectedOutput": "36000"
+        },
+        {
+          "InputData": "0\n7",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "1000000000\n1000000",
+          "ExpectedOutput": "1000000000000000"
+        }
+      ]
+    },
+    {
+      "LessonId": 12,
+      "Title": "Constructor và thuộc tính",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        string ten = Console.ReadLine();\n        int diem = int.Parse(Console.ReadLine());\n        var hv = new HocVien(ten, diem);\n        Console.WriteLine(hv.Ten);\n        Console.WriteLine(hv.XepLoai());\n    }\n}\nclass HocVien\n{\n    public string Ten { get; private set; }\n    public int Diem { get; private set; }\n    public HocVien(string ten, int diem) { Ten = ten; Diem = diem; }\n    public string XepLoai() { return Diem >= 5 ? \"DAT\" : \"CHUA DAT\"; }\n}",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "Nguyen An\n7",
+          "ExpectedOutput": "Nguyen An\nDAT"
+        },
+        {
+          "InputData": "Binh\n0",
+          "ExpectedOutput": "Binh\nCHUA DAT"
+        },
+        {
+          "InputData": "Le Mai\n5",
+          "ExpectedOutput": "Le Mai\nDAT"
+        }
+      ]
+    },
+    {
+      "LessonId": 13,
+      "Title": "Đóng gói dữ liệu",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        int n = int.Parse(Console.ReadLine());\n        var vi = new ViTien();\n        for (int i = 0; i < n; i++)\n        {\n            string[] p = Console.ReadLine().Split(' ');\n            long x = long.Parse(p[1]);\n            if (p[0] == \"NAP\") vi.Nap(x);\n            else vi.Rut(x);\n        }\n        Console.WriteLine(vi.SoDu);\n    }\n}\nclass ViTien\n{\n    private long soDu;\n    public long SoDu { get { return soDu; } }\n    public void Nap(long x) { soDu += x; }\n    public void Rut(long x) { if (x <= soDu) soDu -= x; }\n}",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "3\nNAP 10\nRUT 7\nRUT 4",
+          "ExpectedOutput": "3"
+        },
+        {
+          "InputData": "2\nRUT 10\nNAP 0",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "4\nNAP 1000000000\nNAP 1000000000\nNAP 1000000000\nRUT 1",
+          "ExpectedOutput": "2999999999"
+        }
+      ]
+    },
+    {
+      "LessonId": 14,
+      "Title": "Kế thừa và đa hình",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        string[] p = Console.ReadLine().Split(' ');\n        Hinh h;\n        if (p[0] == \"VUONG\") h = new HinhVuong(long.Parse(p[1]));\n        else h = new HinhChuNhat(long.Parse(p[1]), long.Parse(p[2]));\n        Console.WriteLine(h.ChuVi());\n    }\n}\nclass Hinh { public virtual long ChuVi() { return 0; } }\nclass HinhVuong : Hinh\n{\n    private long canh;\n    public HinhVuong(long a) { canh = a; }\n    public override long ChuVi() { return 4 * canh; }\n}\nclass HinhChuNhat : Hinh\n{\n    private long dai, rong;\n    public HinhChuNhat(long a, long b) { dai = a; rong = b; }\n    public override long ChuVi() { return 2 * (dai + rong); }\n}",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "CHUNHAT 5 3",
+          "ExpectedOutput": "16"
+        },
+        {
+          "InputData": "VUONG 1",
+          "ExpectedOutput": "4"
+        },
+        {
+          "InputData": "CHUNHAT 1000000000 1000000000",
+          "ExpectedOutput": "4000000000"
+        }
+      ]
+    },
+    {
+      "LessonId": 15,
+      "Title": "Interface và thay thế hành vi",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        string[] p = Console.ReadLine().Split(' ');\n        ICuocVanChuyen cuoc;\n        if (p[0] == \"THUONG\") cuoc = new CuocThuong();\n        else cuoc = new CuocNhanh();\n        Console.WriteLine(cuoc.TinhPhi(long.Parse(p[1])));\n    }\n}\ninterface ICuocVanChuyen { long TinhPhi(long khoiLuong); }\nclass CuocThuong : ICuocVanChuyen\n{\n    public long TinhPhi(long khoiLuong) { return khoiLuong * 5000; }\n}\nclass CuocNhanh : ICuocVanChuyen\n{\n    public long TinhPhi(long khoiLuong) { return khoiLuong * 10000; }\n}",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "THUONG 3",
+          "ExpectedOutput": "15000"
+        },
+        {
+          "InputData": "NHANH 0",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "NHANH 1000000",
+          "ExpectedOutput": "10000000000"
+        }
+      ]
+    },
+    {
+      "LessonId": 16,
+      "Title": "Xử lý ngoại lệ khi đọc dữ liệu",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        try\n        {\n            int n = int.Parse(Console.ReadLine());\n            Console.WriteLine((long)n * 2);\n        }\n        catch (FormatException) { Console.WriteLine(\"KHONG HOP LE\"); }\n        catch (OverflowException) { Console.WriteLine(\"KHONG HOP LE\"); }\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "12",
+          "ExpectedOutput": "24"
+        },
+        {
+          "InputData": "abc",
+          "ExpectedOutput": "KHONG HOP LE"
+        },
+        {
+          "InputData": "2147483648",
+          "ExpectedOutput": "KHONG HOP LE"
+        }
+      ]
+    },
+    {
+      "LessonId": 17,
+      "Title": "Chia nhỏ bài toán thành hàm",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        int n = int.Parse(Console.ReadLine());\n        string[] p = Console.ReadLine().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = int.Parse(p[i]);\n        Console.WriteLine(Tong(a));\n        Console.WriteLine(NhoNhat(a));\n        Console.WriteLine(LonNhat(a));\n    }\n    static long Tong(int[] a)\n    {\n        long tong = 0;\n        foreach (int x in a) tong += x;\n        return tong;\n    }\n    static int NhoNhat(int[] a)\n    {\n        int kq = a[0];\n        foreach (int x in a) if (x < kq) kq = x;\n        return kq;\n    }\n    static int LonNhat(int[] a)\n    {\n        int kq = a[0];\n        foreach (int x in a) if (x > kq) kq = x;\n        return kq;\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "4\n3 -2 7 1",
+          "ExpectedOutput": "9\n-2\n7"
+        },
+        {
+          "InputData": "1\n-5",
+          "ExpectedOutput": "-5\n-5\n-5"
+        },
+        {
+          "InputData": "3\n1000000000 1000000000 1000000000",
+          "ExpectedOutput": "3000000000\n1000000000\n1000000000"
+        }
+      ]
+    },
+    {
+      "LessonId": 18,
+      "Title": "Danh sách động List<T>",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        int n = int.Parse(Console.ReadLine());\n        var a = new List<int>();\n        for (int i = 0; i < n; i++)\n        {\n            string[] p = Console.ReadLine().Split(' ');\n            int x = int.Parse(p[1]);\n            if (p[0] == \"THEM\") a.Add(x);\n            else a.Remove(x);\n        }\n        Console.WriteLine(a.Count == 0 ? \"RONG\" : string.Join(\" \", a));\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "5\nTHEM 2\nTHEM 2\nTHEM 5\nXOA 2\nXOA 9",
+          "ExpectedOutput": "2 5"
+        },
+        {
+          "InputData": "1\nXOA 7",
+          "ExpectedOutput": "RONG"
+        },
+        {
+          "InputData": "4\nTHEM -1\nTHEM 0\nXOA -1\nXOA 0",
+          "ExpectedOutput": "RONG"
+        }
+      ]
+    },
+    {
+      "LessonId": 19,
+      "Title": "Dictionary và bảng tần suất",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        int n = int.Parse(Console.ReadLine());\n        var counts = new Dictionary<string, int>(StringComparer.Ordinal);\n        for (int i = 0; i < n; i++)\n        {\n            string word = Console.ReadLine();\n            int current;\n            counts.TryGetValue(word, out current);\n            counts[word] = current + 1;\n        }\n        string best = null;\n        int frequency = 0;\n        foreach (var item in counts)\n        {\n            if (item.Value > frequency || (item.Value == frequency && StringComparer.Ordinal.Compare(item.Key, best) < 0))\n            {\n                best = item.Key;\n                frequency = item.Value;\n            }\n        }\n        Console.WriteLine(counts.Count);\n        Console.WriteLine(best + \" \" + frequency);\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "5\nan\nbinh\nan\nchi\nbinh",
+          "ExpectedOutput": "3\nan 2"
+        },
+        {
+          "InputData": "1\nz",
+          "ExpectedOutput": "1\nz 1"
+        },
+        {
+          "InputData": "4\nzz\na\nzz\na",
+          "ExpectedOutput": "2\na 2"
+        }
+      ]
+    },
+    {
+      "LessonId": 20,
+      "Title": "HashSet và giá trị duy nhất",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        int n = int.Parse(Console.ReadLine());\n        string[] p = Console.ReadLine().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);\n        var values = new HashSet<int>();\n        for (int i = 0; i < n; i++) values.Add(int.Parse(p[i]));\n        Console.WriteLine(values.Count);\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "5\n3 3 -1 3 -1",
+          "ExpectedOutput": "2"
+        },
+        {
+          "InputData": "0\n",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "4\n-1000000000 0 1000000000 0",
+          "ExpectedOutput": "3"
+        }
+      ]
+    },
+    {
+      "LessonId": 21,
+      "Title": "Stack và kiểm tra ngoặc",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        string text = Console.ReadLine();\n        var stack = new Stack<char>();\n        bool valid = true;\n        foreach (char c in text)\n        {\n            if (c == '(') stack.Push(c);\n            else if (stack.Count == 0) { valid = false; break; }\n            else stack.Pop();\n        }\n        Console.WriteLine(valid && stack.Count == 0 ? \"HOP LE\" : \"KHONG HOP LE\");\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "(()())",
+          "ExpectedOutput": "HOP LE"
+        },
+        {
+          "InputData": ")(",
+          "ExpectedOutput": "KHONG HOP LE"
+        },
+        {
+          "InputData": "",
+          "ExpectedOutput": "HOP LE"
+        }
+      ]
+    },
+    {
+      "LessonId": 22,
+      "Title": "Queue và lượt phục vụ",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        int n = int.Parse(Console.ReadLine());\n        var queue = new Queue<int>();\n        for (int i = 0; i < n; i++)\n        {\n            string line = Console.ReadLine();\n            if (line == \"GOI\")\n                Console.WriteLine(queue.Count == 0 ? \"RONG\" : queue.Dequeue().ToString());\n            else queue.Enqueue(int.Parse(line.Split(' ')[1]));\n        }\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "5\nTHEM 8\nTHEM 3\nGOI\nGOI\nGOI",
+          "ExpectedOutput": "8\n3\nRONG"
+        },
+        {
+          "InputData": "1\nGOI",
+          "ExpectedOutput": "RONG"
+        },
+        {
+          "InputData": "4\nTHEM -4\nGOI\nTHEM 0\nGOI",
+          "ExpectedOutput": "-4\n0"
+        }
+      ]
+    },
+    {
+      "LessonId": 23,
+      "Title": "Độ phức tạp và tổng tiền tố",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        string[] first = Console.ReadLine().Split(' ');\n        int n = int.Parse(first[0]), q = int.Parse(first[1]);\n        string[] p = Console.ReadLine().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);\n        long[] prefix = new long[n + 1];\n        for (int i = 1; i <= n; i++) prefix[i] = prefix[i - 1] + long.Parse(p[i - 1]);\n        for (int i = 0; i < q; i++)\n        {\n            string[] range = Console.ReadLine().Split(' ');\n            int l = int.Parse(range[0]), r = int.Parse(range[1]);\n            Console.WriteLine(prefix[r] - prefix[l - 1]);\n        }\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "5 3\n2 -1 4 3 6\n1 3\n2 5\n4 4",
+          "ExpectedOutput": "5\n12\n3"
+        },
+        {
+          "InputData": "1 2\n-7\n1 1\n1 1",
+          "ExpectedOutput": "-7\n-7"
+        },
+        {
+          "InputData": "3 2\n1000000000 1000000000 1000000000\n1 3\n2 3",
+          "ExpectedOutput": "3000000000\n2000000000"
+        }
+      ]
+    },
+    {
+      "LessonId": 24,
+      "Title": "Tìm kiếm nhị phân",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        string[] first = Console.ReadLine().Split(' ');\n        int n = int.Parse(first[0]), x = int.Parse(first[1]);\n        string[] p = Console.ReadLine().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = int.Parse(p[i]);\n        int left = 0, right = n;\n        while (left < right)\n        {\n            int mid = left + (right - left) / 2;\n            if (a[mid] < x) left = mid + 1;\n            else right = mid;\n        }\n        Console.WriteLine(left < n && a[left] == x ? left + 1 : -1);\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "6 4\n1 2 4 4 4 8",
+          "ExpectedOutput": "3"
+        },
+        {
+          "InputData": "3 7\n1 3 5",
+          "ExpectedOutput": "-1"
+        },
+        {
+          "InputData": "4 -2\n-2 -2 -2 0",
+          "ExpectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "LessonId": 25,
+      "Title": "Tham lam với lịch hoạt động",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        int n = int.Parse(Console.ReadLine());\n        var a = new HoatDong[n];\n        for (int i = 0; i < n; i++)\n        {\n            string[] p = Console.ReadLine().Split(' ');\n            a[i] = new HoatDong { BatDau = int.Parse(p[0]), KetThuc = int.Parse(p[1]) };\n        }\n        Array.Sort(a, (u, v) =>\n        {\n            int order = u.KetThuc.CompareTo(v.KetThuc);\n            return order != 0 ? order : u.BatDau.CompareTo(v.BatDau);\n        });\n        int lastEnd = -1, count = 0;\n        foreach (var item in a)\n        {\n            if (item.BatDau >= lastEnd) { count++; lastEnd = item.KetThuc; }\n        }\n        Console.WriteLine(count);\n    }\n}\nclass HoatDong { public int BatDau; public int KetThuc; }",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "4\n1 3\n2 4\n3 5\n5 6",
+          "ExpectedOutput": "3"
+        },
+        {
+          "InputData": "3\n0 10\n1 9\n2 8",
+          "ExpectedOutput": "1"
+        },
+        {
+          "InputData": "4\n0 2\n0 2\n2 4\n4 5",
+          "ExpectedOutput": "3"
+        }
+      ]
+    },
+    {
+      "LessonId": 26,
+      "Title": "Quy hoạch động cơ bản",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        int n = int.Parse(Console.ReadLine());\n        int[] coins = { 1, 3, 4 };\n        int[] dp = new int[n + 1];\n        for (int s = 1; s <= n; s++)\n        {\n            dp[s] = s;\n            foreach (int c in coins)\n                if (c <= s) dp[s] = Math.Min(dp[s], dp[s - c] + 1);\n        }\n        Console.WriteLine(dp[n]);\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "6",
+          "ExpectedOutput": "2"
+        },
+        {
+          "InputData": "0",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "7",
+          "ExpectedOutput": "2"
+        }
+      ]
+    },
+    {
+      "LessonId": 27,
+      "Title": "BFS trên đồ thị không trọng số",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        string[] first = Console.ReadLine().Split(' ');\n        int n = int.Parse(first[0]), m = int.Parse(first[1]);\n        int s = int.Parse(first[2]), t = int.Parse(first[3]);\n        var graph = new List<int>[n + 1];\n        int[] dist = new int[n + 1];\n        for (int i = 1; i <= n; i++) { graph[i] = new List<int>(); dist[i] = -1; }\n        for (int i = 0; i < m; i++)\n        {\n            string[] p = Console.ReadLine().Split(' ');\n            int u = int.Parse(p[0]), v = int.Parse(p[1]);\n            graph[u].Add(v);\n            graph[v].Add(u);\n        }\n        var queue = new Queue<int>();\n        dist[s] = 0;\n        queue.Enqueue(s);\n        while (queue.Count > 0)\n        {\n            int u = queue.Dequeue();\n            foreach (int v in graph[u])\n            {\n                if (dist[v] != -1) continue;\n                dist[v] = dist[u] + 1;\n                queue.Enqueue(v);\n            }\n        }\n        Console.WriteLine(dist[t]);\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "5 5 1 5\n1 2\n2 3\n3 5\n1 4\n4 5",
+          "ExpectedOutput": "2"
+        },
+        {
+          "InputData": "3 1 1 3\n1 2",
+          "ExpectedOutput": "-1"
+        },
+        {
+          "InputData": "1 0 1 1",
+          "ExpectedOutput": "0"
+        }
+      ]
+    },
+    {
+      "LessonId": 28,
+      "Title": "Ước chung lớn nhất bằng Euclid",
+      "SampleCode": "using System;\nusing System.Collections.Generic;\nclass Program\n{\n    static void Main()\n    {\n        string[] p = Console.ReadLine().Split(' ');\n        long a = long.Parse(p[0]), b = long.Parse(p[1]);\n        while (b != 0)\n        {\n            long remainder = a % b;\n            a = b;\n            b = remainder;\n        }\n        Console.WriteLine(a);\n    }\n}\n",
+      "Language": "C#",
+      "tests": [
+        {
+          "InputData": "48 18",
+          "ExpectedOutput": "6"
+        },
+        {
+          "InputData": "0 7",
+          "ExpectedOutput": "7"
+        },
+        {
+          "InputData": "1000000000000 999999999999",
+          "ExpectedOutput": "1"
+        }
+      ]
+    },
+    {
+      "LessonId": 29,
+      "Title": "JDK, JVM và chương trình đầu tiên",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        String name = input.nextLine();\n        System.out.println(\"Xin chao \" + name + \"!\");\n    }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "An",
+          "ExpectedOutput": "Xin chao An!"
+        },
+        {
+          "InputData": "Nguyen Van Binh",
+          "ExpectedOutput": "Xin chao Nguyen Van Binh!"
+        },
+        {
+          "InputData": "Java",
+          "ExpectedOutput": "Xin chao Java!"
+        }
+      ]
+    },
+    {
+      "LessonId": 30,
+      "Title": "Package, import và nhập dữ liệu",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        long a = input.nextLong();\n        long b = input.nextLong();\n        System.out.println(a + b);\n    }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "2 3",
+          "ExpectedOutput": "5"
+        },
+        {
+          "InputData": "-7\n7",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "1000000000 1000000000",
+          "ExpectedOutput": "2000000000"
+        }
+      ]
+    },
+    {
+      "LessonId": 31,
+      "Title": "Kiểu nguyên thủy và toán tử số học",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        long a = input.nextLong();\n        long b = input.nextLong();\n        System.out.println((a / b) + \" \" + (a % b));\n    }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "7 3",
+          "ExpectedOutput": "2 1"
+        },
+        {
+          "InputData": "-7 3",
+          "ExpectedOutput": "-2 -1"
+        },
+        {
+          "InputData": "0 1000000000",
+          "ExpectedOutput": "0 0"
+        }
+      ]
+    },
+    {
+      "LessonId": 32,
+      "Title": "String và so sánh nội dung",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        String first = input.nextLine();\n        String second = input.nextLine();\n        System.out.println(first.equals(second) ? \"GIONG\" : \"KHAC\");\n    }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "Java\nJava",
+          "ExpectedOutput": "GIONG"
+        },
+        {
+          "InputData": "Java\njava",
+          "ExpectedOutput": "KHAC"
+        },
+        {
+          "InputData": "\n",
+          "ExpectedOutput": "GIONG"
+        }
+      ]
+    },
+    {
+      "LessonId": 33,
+      "Title": "Điều kiện if và lựa chọn switch",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        int day = input.nextInt();\n        if (day < 1 || day > 7) {\n            System.out.println(\"KHONG HOP LE\");\n        } else {\n            switch (day) {\n                case 1: System.out.println(\"T2\"); break;\n                case 2: System.out.println(\"T3\"); break;\n                case 3: System.out.println(\"T4\"); break;\n                case 4: System.out.println(\"T5\"); break;\n                case 5: System.out.println(\"T6\"); break;\n                case 6: System.out.println(\"T7\"); break;\n                default: System.out.println(\"CN\"); break;\n            }\n        }\n    }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "2",
+          "ExpectedOutput": "T3"
+        },
+        {
+          "InputData": "7",
+          "ExpectedOutput": "CN"
+        },
+        {
+          "InputData": "0",
+          "ExpectedOutput": "KHONG HOP LE"
+        }
+      ]
+    },
+    {
+      "LessonId": 34,
+      "Title": "Vòng lặp và biến tích lũy",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        int n = input.nextInt();\n        long total = 0;\n        for (int i = 1; i <= n; i++) {\n            total += i;\n        }\n        System.out.println(total);\n    }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "5",
+          "ExpectedOutput": "15"
+        },
+        {
+          "InputData": "0",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "1000000",
+          "ExpectedOutput": "500000500000"
+        }
+      ]
+    },
+    {
+      "LessonId": 35,
+      "Title": "Mảng, chỉ số và duyệt phần tử",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        int n = input.nextInt();\n        int[] values = new int[n];\n        for (int i = 0; i < values.length; i++) {\n            values[i] = input.nextInt();\n        }\n        int maximum = values[0];\n        for (int i = 1; i < values.length; i++) {\n            if (values[i] > maximum) maximum = values[i];\n        }\n        System.out.println(maximum);\n    }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "4\n3 -2 7 1",
+          "ExpectedOutput": "7"
+        },
+        {
+          "InputData": "1\n-5",
+          "ExpectedOutput": "-5"
+        },
+        {
+          "InputData": "3\n-1000000000 -1 -9",
+          "ExpectedOutput": "-1"
+        }
+      ]
+    },
+    {
+      "LessonId": 36,
+      "Title": "Phương thức, tham số và phạm vi biến",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        long n = input.nextLong();\n        System.out.println(digitSum(n));\n    }\n\n    static int digitSum(long number) {\n        int sum = 0;\n        while (number > 0) {\n            sum += (int)(number % 10);\n            number /= 10;\n        }\n        return sum;\n    }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "5073",
+          "ExpectedOutput": "15"
+        },
+        {
+          "InputData": "0",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "999999999999999999",
+          "ExpectedOutput": "162"
+        }
+      ]
+    },
+    {
+      "LessonId": 37,
+      "Title": "Lớp và trạng thái của đối tượng",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        SanPham product = new SanPham();\n        product.donGia = input.nextLong();\n        product.soLuong = input.nextLong();\n        System.out.println(product.thanhTien());\n    }\n}\n\nclass SanPham {\n    long donGia;\n    long soLuong;\n    long thanhTien() { return donGia * soLuong; }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "12000 3",
+          "ExpectedOutput": "36000"
+        },
+        {
+          "InputData": "0 7",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "1000000000 1000000",
+          "ExpectedOutput": "1000000000000000"
+        }
+      ]
+    },
+    {
+      "LessonId": 38,
+      "Title": "Constructor, private và getter",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        String name = input.nextLine();\n        int score = input.nextInt();\n        HocVien student = new HocVien(name, score);\n        System.out.println(student.getTen());\n        System.out.println(student.conDat() ? \"DAT\" : \"CHUA DAT\");\n    }\n}\n\nclass HocVien {\n    private final String ten;\n    private final int diem;\n    HocVien(String ten, int diem) {\n        this.ten = ten;\n        this.diem = diem;\n    }\n    String getTen() { return ten; }\n    boolean conDat() { return diem >= 5; }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "Nguyen An\n7",
+          "ExpectedOutput": "Nguyen An\nDAT"
+        },
+        {
+          "InputData": "Binh\n0",
+          "ExpectedOutput": "Binh\nCHUA DAT"
+        },
+        {
+          "InputData": "Le Mai\n5",
+          "ExpectedOutput": "Le Mai\nDAT"
+        }
+      ]
+    },
+    {
+      "LessonId": 39,
+      "Title": "Composition và quan hệ có một",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        long price = input.nextLong();\n        long quantity = input.nextLong();\n        long shipping = input.nextLong();\n        DonHang order = new DonHang(price, quantity, shipping);\n        System.out.println(order.tongTien());\n    }\n}\n\nclass DongHang {\n    private final long donGia;\n    private final long soLuong;\n    DongHang(long donGia, long soLuong) {\n        this.donGia = donGia;\n        this.soLuong = soLuong;\n    }\n    long thanhTien() { return donGia * soLuong; }\n}\nclass DonHang {\n    private final DongHang dongHang;\n    private final long phiGiaoHang;\n    DonHang(long donGia, long soLuong, long phiGiaoHang) {\n        this.dongHang = new DongHang(donGia, soLuong);\n        this.phiGiaoHang = phiGiaoHang;\n    }\n    long tongTien() { return dongHang.thanhTien() + phiGiaoHang; }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "12000 3 15000",
+          "ExpectedOutput": "51000"
+        },
+        {
+          "InputData": "0 0 0",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "1000000000 1000000 1000000000",
+          "ExpectedOutput": "1000001000000000"
+        }
+      ]
+    },
+    {
+      "LessonId": 40,
+      "Title": "Kế thừa, abstract và ghi đè",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        String kind = input.next();\n        Hinh shape;\n        if (kind.equals(\"VUONG\")) {\n            shape = new HinhVuong(input.nextLong());\n        } else {\n            shape = new HinhChuNhat(input.nextLong(), input.nextLong());\n        }\n        System.out.println(shape.chuVi());\n    }\n}\n\nabstract class Hinh {\n    abstract long chuVi();\n}\nclass HinhVuong extends Hinh {\n    private final long canh;\n    HinhVuong(long canh) { this.canh = canh; }\n    @Override long chuVi() { return 4 * canh; }\n}\nclass HinhChuNhat extends Hinh {\n    private final long dai;\n    private final long rong;\n    HinhChuNhat(long dai, long rong) { this.dai = dai; this.rong = rong; }\n    @Override long chuVi() { return 2 * (dai + rong); }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "CHUNHAT 5 3",
+          "ExpectedOutput": "16"
+        },
+        {
+          "InputData": "VUONG 1",
+          "ExpectedOutput": "4"
+        },
+        {
+          "InputData": "CHUNHAT 1000000000 1000000000",
+          "ExpectedOutput": "4000000000"
+        }
+      ]
+    },
+    {
+      "LessonId": 41,
+      "Title": "Interface và đa hình theo hành vi",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        String kind = input.next();\n        long sessions = input.nextLong();\n        HocPhi fee;\n        if (kind.equals(\"TRUCTIEP\")) fee = new HocTrucTiep();\n        else fee = new HocOnline();\n        System.out.println(fee.tinhTien(sessions));\n    }\n}\n\ninterface HocPhi {\n    long tinhTien(long soBuoi);\n}\nclass HocTrucTiep implements HocPhi {\n    @Override public long tinhTien(long soBuoi) { return soBuoi * 50000; }\n}\nclass HocOnline implements HocPhi {\n    @Override public long tinhTien(long soBuoi) { return soBuoi * 30000; }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "ONLINE 5",
+          "ExpectedOutput": "150000"
+        },
+        {
+          "InputData": "TRUCTIEP 0",
+          "ExpectedOutput": "0"
+        },
+        {
+          "InputData": "TRUCTIEP 1000000",
+          "ExpectedOutput": "50000000000"
+        }
+      ]
+    },
+    {
+      "LessonId": 42,
+      "Title": "Bổ sung: xử lý lỗi chuyển chuỗi thành số",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        String line = input.nextLine();\n        try {\n            int number = Integer.parseInt(line.trim());\n            System.out.println((long) number * 2);\n        } catch (NumberFormatException error) {\n            System.out.println(\"KHONG HOP LE\");\n        }\n    }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "12",
+          "ExpectedOutput": "24"
+        },
+        {
+          "InputData": "abc",
+          "ExpectedOutput": "KHONG HOP LE"
+        },
+        {
+          "InputData": "2147483648",
+          "ExpectedOutput": "KHONG HOP LE"
+        }
+      ]
+    },
+    {
+      "LessonId": 43,
+      "Title": "Enum và tập trạng thái hữu hạn",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        String label = input.nextLine();\n        try {\n            OrderStatus status = OrderStatus.valueOf(label);\n            switch (status) {\n                case NEW: System.out.println(\"MOI\"); break;\n                case PAID: System.out.println(\"DA THANH TOAN\"); break;\n                case SENT: System.out.println(\"DA GUI\"); break;\n                default: throw new IllegalStateException(\"Trang thai chua xu ly\");\n            }\n        } catch (IllegalArgumentException error) {\n            System.out.println(\"KHONG HOP LE\");\n        }\n    }\n}\n\nenum OrderStatus { NEW, PAID, SENT }\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "PAID",
+          "ExpectedOutput": "DA THANH TOAN"
+        },
+        {
+          "InputData": "NEW",
+          "ExpectedOutput": "MOI"
+        },
+        {
+          "InputData": "UNKNOWN",
+          "ExpectedOutput": "KHONG HOP LE"
+        }
+      ]
+    },
+    {
+      "LessonId": 44,
+      "Title": "Từ UML đến mô hình đăng ký khóa học",
+      "SampleCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        String studentName = input.nextLine();\n        String courseName = input.nextLine();\n        int weeks = input.nextInt();\n        int minutes = input.nextInt();\n        HocVienDangKy student = new HocVienDangKy(studentName);\n        KhoaHoc course = new KhoaHoc(courseName, weeks, minutes);\n        PhieuDangKy registration = new PhieuDangKy(student, course);\n        System.out.println(registration.moTa());\n        System.out.println(registration.tongPhut() + \" phut\");\n    }\n}\n\nclass HocVienDangKy {\n    private final String ten;\n    HocVienDangKy(String ten) { this.ten = ten; }\n    public String getTen() { return ten; }\n}\nclass KhoaHoc {\n    private final String ten;\n    private final int soTuan;\n    private final int phutMoiTuan;\n    KhoaHoc(String ten, int soTuan, int phutMoiTuan) {\n        this.ten = ten;\n        this.soTuan = soTuan;\n        this.phutMoiTuan = phutMoiTuan;\n    }\n    public String getTen() { return ten; }\n    public long tongPhut() { return (long) soTuan * phutMoiTuan; }\n}\nclass PhieuDangKy {\n    private final HocVienDangKy hocVien;\n    private final KhoaHoc khoaHoc;\n    PhieuDangKy(HocVienDangKy hocVien, KhoaHoc khoaHoc) {\n        this.hocVien = hocVien;\n        this.khoaHoc = khoaHoc;\n    }\n    public String moTa() { return hocVien.getTen() + \" -> \" + khoaHoc.getTen(); }\n    public long tongPhut() { return khoaHoc.tongPhut(); }\n}\n",
+      "Language": "Java",
+      "tests": [
+        {
+          "InputData": "An\nJava\n4\n90",
+          "ExpectedOutput": "An -> Java\n360 phut"
+        },
+        {
+          "InputData": "Binh\nJava OOP\n0\n120",
+          "ExpectedOutput": "Binh -> Java OOP\n0 phut"
+        },
+        {
+          "InputData": "Le Mai\nJava co ban\n52\n10000",
+          "ExpectedOutput": "Le Mai -> Java co ban\n520000 phut"
+        }
+      ]
+    }
+  ]
+}

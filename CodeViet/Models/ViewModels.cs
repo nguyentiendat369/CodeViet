@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Web.Mvc;
+
+namespace CodeViet.Models
+{
+    public class LoginModel
+    {
+        [
+            Required(ErrorMessage = "Vui lòng nhập email."),
+            EmailAddress(ErrorMessage = "Email chưa đúng định dạng.")
+        ]
+        public string Email { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng nhập mật khẩu."), DataType(DataType.Password)]
+        public string Password { get; set; }
+        public string ReturnUrl { get; set; }
+    }
+
+    public class RegisterModel
+    {
+        [
+            Required(ErrorMessage = "Vui lòng nhập họ tên."),
+            StringLength(100, ErrorMessage = "Họ tên tối đa 100 ký tự.")
+        ]
+        public string FullName { get; set; }
+
+        [
+            Required(ErrorMessage = "Vui lòng nhập email."),
+            EmailAddress(ErrorMessage = "Email chưa đúng định dạng."),
+            StringLength(254)
+        ]
+        public string Email { get; set; }
+
+        [
+            Required,
+            StringLength(100, MinimumLength = 8, ErrorMessage = "Mật khẩu cần từ 8 đến 100 ký tự."),
+            RegularExpression(
+                @"^(?=.*\p{L})(?=.*\d).{8,100}$",
+                ErrorMessage = "Mật khẩu cần có chữ và số."
+            ),
+            DataType(DataType.Password)
+        ]
+        public string Password { get; set; }
+
+        [
+            System.ComponentModel.DataAnnotations.Compare(
+                "Password",
+                ErrorMessage = "Mật khẩu nhập lại chưa khớp."
+            ),
+            DataType(DataType.Password)
+        ]
+        public string ConfirmPassword { get; set; }
+    }
+
+    public class CourseSummary
+    {
+        public Course Course { get; set; }
+        public List<Chapter> Chapters { get; set; }
+        public int LessonCount { get; set; }
+        public int ExerciseCount { get; set; }
+        public int CompletedLessons { get; set; }
+    }
+
+    public class CoursePage
+    {
+        public Course Course { get; set; }
+        public List<Chapter> Chapters { get; set; }
+        public List<Lesson> Lessons { get; set; }
+        public HashSet<int> Completed { get; set; }
+        public int ExerciseCount { get; set; }
+    }
+
+    public class HomeIndexModel
+    {
+        public List<CourseSummary> Courses { get; set; }
+        public int LessonCount { get; set; }
+        public int ExerciseCount { get; set; }
+        public int ChapterCount { get; set; }
+
+        // First published lesson of the first C# course; null when none is published.
+        public int? CSharpStartLessonId { get; set; }
+
+        // First published exercise in curriculum order; null when none is published.
+        public Exercise FirstExercise { get; set; }
+    }
+
+    public class LessonPage
+    {
+        public Course Course { get; set; }
+        public Lesson Lesson { get; set; }
+        public List<Lesson> AllLessons { get; set; }
+        public List<Exercise> Exercises { get; set; }
+        public HashSet<int> Completed { get; set; }
+    }
+
+    public class ExercisePage
+    {
+        public Exercise Exercise { get; set; }
+        public List<TestCase> Samples { get; set; }
+        public string SourceCode { get; set; }
+        public List<Submission> History { get; set; }
+    }
+
+    public class SubmitModel
+    {
+        public int ExerciseId { get; set; }
+
+        [AllowHtml, Required, StringLength(20000)]
+        public string SourceCode { get; set; }
+    }
+
+    public class ProgressPage
+    {
+        public User User { get; set; }
+        public List<CourseSummary> Courses { get; set; }
+        public int TotalLessons { get; set; }
+        public int CompletedLessons { get; set; }
+        public int TotalExercises { get; set; }
+        public int AcceptedExercises { get; set; }
+        public List<Submission> History { get; set; }
+        public Lesson NextLesson { get; set; }
+    }
+
+    public class AdminPage
+    {
+        public List<Course> Courses { get; set; }
+        public List<Chapter> Chapters { get; set; }
+        public List<Lesson> Lessons { get; set; }
+        public List<Exercise> Exercises { get; set; }
+        public int Users { get; set; }
+        public int Submissions { get; set; }
+    }
+
+    public class TestEditModel
+    {
+        public int TestCaseId { get; set; }
+        public int ExerciseId { get; set; }
+
+        [AllowHtml]
+        public string InputData { get; set; }
+
+        [AllowHtml]
+        public string ExpectedOutput { get; set; }
+        public bool IsSample { get; set; }
+
+        [Range(1, 1000)]
+        public int SortOrder { get; set; }
+    }
+}

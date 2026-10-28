@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+ <Import Project="$(MSBuildBinPath)\Microsoft.Common.props" Condition="Exists('$(MSBuildBinPath)\Microsoft.Common.props')" />
+ <PropertyGroup><Configuration Condition="'$(Configuration)' == ''">Debug</Configuration><Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+ <ProjectGuid>{7159554D-F853-4BA1-B414-B7C55A7B5234}</ProjectGuid><ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+ <OutputType>Library</OutputType><RootNamespace>CodeViet</RootNamespace><AssemblyName>CodeViet</AssemblyName><TargetFrameworkVersion>v4.8</TargetFrameworkVersion><LangVersion>7.3</LangVersion><UseSharedCompilation>false</UseSharedCompilation><UseIISExpress>true</UseIISExpress><IISExpressSSLPort>0</IISExpressSSLPort>
+ <OutputPath>bin\</OutputPath><DebugSymbols>true</DebugSymbols><DebugType>full</DebugType><AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects><Use64BitIISExpress>true</Use64BitIISExpress></PropertyGroup>
+ <ItemGroup><Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Data"/><Reference Include="System.Configuration"/><Reference Include="System.ComponentModel.DataAnnotations"/><Reference Include="System.Web"/><Reference Include="System.Web.Extensions"/><Reference Include="System.Xml"/><Reference Include="System.Xml.Linq"/><Reference Include="Microsoft.CSharp"/><Reference Include="System.Web.Mvc"><HintPath>packages\Microsoft.AspNet.Mvc.5.2.9\lib\net45\System.Web.Mvc.dll</HintPath><Private>True</Private></Reference>
+<Reference Include="System.Web.Razor"><HintPath>packages\Microsoft.AspNet.Razor.3.2.9\lib\net45\System.Web.Razor.dll</HintPath><Private>True</Private></Reference>
+<Reference Include="System.Web.Helpers"><HintPath>packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.Helpers.dll</HintPath><Private>True</Private></Reference>
+<Reference Include="System.Web.WebPages"><HintPath>packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.dll</HintPath><Private>True</Private></Reference>
+<Reference Include="System.Web.WebPages.Razor"><HintPath>packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Razor.dll</HintPath><Private>True</Private></Reference>
+<Reference Include="System.Web.WebPages.Deployment"><HintPath>packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Deployment.dll</HintPath><Private>True</Private></Reference>
+<Reference Include="Microsoft.Web.Infrastructure"><HintPath>packages\Microsoft.Web.Infrastructure.2.0.1\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath><Private>True</Private></Reference>
+<Reference Include="EntityFramework"><HintPath>packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath><Private>True</Private></Reference>
+<Reference Include="EntityFramework.SqlServer"><HintPath>packages\EntityFramework.6.5.2\lib\net45\EntityFramework.SqlServer.dll</HintPath><Private>True</Private></Reference></ItemGroup>
+ <ItemGroup><Compile Include="**\*.cs" Exclude="bin\**;obj\**;packages\**"/><Content Include="**\*.cshtml;**\*.css;**\*.js;**\*.svg;**\*.config;Global.asax" Exclude="bin\**;obj\**;packages\**"/></ItemGroup>
+ <ItemGroup><None Include="README.md;docs\**\*.md;Start-CodeViet.ps1;Tests\**\*.py;Tests\**\*.ps1;Tests\**\*.json;Database\**\*.sql;packages.config" /></ItemGroup>
+ <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets"/>
+ <PropertyGroup><VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">17.0</VisualStudioVersion><VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath></PropertyGroup>
+ <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="Exists('$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets')"/>
+ <ProjectExtensions><VisualStudio><FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}"><WebProjectProperties><UseIIS>True</UseIIS><AutoAssignPort>False</AutoAssignPort><DevelopmentServerPort>5085</DevelopmentServerPort><IISUrl>http://localhost:5085/</IISUrl><SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile></WebProjectProperties></FlavorProperties></VisualStudio></ProjectExtensions>
+</Project>

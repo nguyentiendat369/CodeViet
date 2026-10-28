@@ -1,0 +1,21 @@
+﻿@model Course
+@{ ViewBag.Title = Model.CourseId == 0 ? "Thêm học phần" : "Sửa học phần"; }
+<section class="edit-page page-width"><div class="breadcrumbs"><a href="@Url.Action("Index", new { id = "" })">Quản trị</a><span>/</span><span>@ViewBag.Title</span></div><h1>@ViewBag.Title</h1>
+@using (Html.BeginForm("Course", "Admin", FormMethod.Post, new { @class = "content-form" }))
+{
+    @Html.AntiForgeryToken() @Html.HiddenFor(x => x.CourseId) @Html.ValidationSummary(false, "", new { @class = "validation-summary" })
+    <label for="@(Model.CourseId == 0 ? "Language" : "LanguageDisplay")">Ngôn ngữ lập trình</label>
+    if (Model.CourseId == 0) { @Html.DropDownListFor(x => x.Language, new SelectList(new[] { "C#", "Java" }, Model.Language), new { required = "required" }) } else { @Html.HiddenFor(x => x.Language) @Html.TextBox("LanguageDisplay", Model.Language, new { @readonly = "readonly", id = "LanguageDisplay", aria_label = "Ngôn ngữ lập trình" }) }
+    <p class="field-hint">Ngôn ngữ đã lưu được giữ cố định để bảo toàn mã nguồn và lịch sử bài nộp.</p>
+    <label for="Title">Tên học phần</label>@Html.TextBoxFor(x => x.Title, new { required = "required", maxlength = "180" })
+    <div class="form-columns"><div><label for="Slug">Mã đường dẫn</label>@Html.TextBoxFor(x => x.Slug, new { required = "required", maxlength = "80", placeholder = "csharp-co-ban", @readonly = Model.CourseId != 0 ? "readonly" : null })<p class="field-hint">Dùng chữ thường, chữ số và dấu gạch nối. Mã đã lưu được giữ cố định.</p></div><div><label for="SortOrder">Thứ tự trong lộ trình</label>@Html.TextBoxFor(x => x.SortOrder, new { type = "number", min = "1", required = "required" })</div></div>
+    <label for="Description">Giới thiệu ngắn</label>@Html.TextAreaFor(x => x.Description, 3, 30, new { required = "required", maxlength = "1000" })
+    <label for="Level">Trình độ</label>@Html.TextBoxFor(x => x.Level, new { required = "required", maxlength = "80", placeholder = "Cơ bản / Trung cấp / Nâng cao" })
+    <label for="Prerequisites">Kiến thức cần có</label>@Html.TextAreaFor(x => x.Prerequisites, 3, 30, new { maxlength = "500" })
+    <label for="ReferenceTitle">Tên giáo trình tham khảo</label>@Html.TextBoxFor(x => x.ReferenceTitle, new { maxlength = "250" })
+    <label for="ReferenceUrl">Liên kết thông tin giáo trình</label>@Html.TextBoxFor(x => x.ReferenceUrl, new { type = "url", maxlength = "500", placeholder = "https://..." })
+    <label for="ReferenceNote">Ghi chú về tài liệu tham khảo</label>@Html.TextAreaFor(x => x.ReferenceNote, 4, 30, new { maxlength = "1000", placeholder = "Nguồn tài liệu, phạm vi sử dụng và lưu ý phiên bản..." })
+    <label class="checkbox-label">@Html.CheckBoxFor(x => x.IsPublished)<span>Xuất bản học phần</span></label>
+    <div class="form-actions"><button class="button" type="submit">Lưu học phần</button><a class="button button-outline" href="@Url.Action("Index", new { id = "" })">Quay lại</a></div>
+}
+</section>

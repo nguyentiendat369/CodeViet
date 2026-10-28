@@ -1,0 +1,14 @@
+{
+  "desktop_java_overview_width": 1280,
+  "mobile_width": 390,
+  "mobile_pages": [
+    "/",
+    "/hoc-phan/8",
+    "/hoc/29",
+    "/bai-tap/34"
+  ],
+  "mobile_horizontal_overflow": false,
+  "java_filename": "Main.java",
+  "java_independent_path": true,
+  "live_execution_enabled": false
+}

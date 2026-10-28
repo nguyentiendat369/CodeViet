@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+App_Data/*.log
+# Restored by NuGet from packages.config.
+packages/

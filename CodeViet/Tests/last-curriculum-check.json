@@ -1,0 +1,254 @@
+{
+  "compiled_lessons": 34,
+  "passed_cases": 102,
+  "languages": {
+    "C#": {
+      "compiled_lessons": 18,
+      "passed_cases": 54
+    },
+    "Java": {
+      "compiled_lessons": 16,
+      "passed_cases": 48
+    }
+  },
+  "results": [
+    {
+      "lesson_id": 11,
+      "title": "Lớp và đối tượng",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 12,
+      "title": "Constructor và thuộc tính",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 13,
+      "title": "Đóng gói dữ liệu",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 14,
+      "title": "Kế thừa và đa hình",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 15,
+      "title": "Interface và thay thế hành vi",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 16,
+      "title": "Xử lý ngoại lệ khi đọc dữ liệu",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 17,
+      "title": "Chia nhỏ bài toán thành hàm",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 18,
+      "title": "Danh sách động List<T>",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 19,
+      "title": "Dictionary và bảng tần suất",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 20,
+      "title": "HashSet và giá trị duy nhất",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 21,
+      "title": "Stack và kiểm tra ngoặc",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 22,
+      "title": "Queue và lượt phục vụ",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 23,
+      "title": "Độ phức tạp và tổng tiền tố",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 24,
+      "title": "Tìm kiếm nhị phân",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 25,
+      "title": "Tham lam với lịch hoạt động",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 26,
+      "title": "Quy hoạch động cơ bản",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 27,
+      "title": "BFS trên đồ thị không trọng số",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 28,
+      "title": "Ước chung lớn nhất bằng Euclid",
+      "language": "C#",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 29,
+      "title": "JDK, JVM và chương trình đầu tiên",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 30,
+      "title": "Package, import và nhập dữ liệu",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 31,
+      "title": "Kiểu nguyên thủy và toán tử số học",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 32,
+      "title": "String và so sánh nội dung",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 33,
+      "title": "Điều kiện if và lựa chọn switch",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 34,
+      "title": "Vòng lặp và biến tích lũy",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 35,
+      "title": "Mảng, chỉ số và duyệt phần tử",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 36,
+      "title": "Phương thức, tham số và phạm vi biến",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 37,
+      "title": "Lớp và trạng thái của đối tượng",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 38,
+      "title": "Constructor, private và getter",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 39,
+      "title": "Composition và quan hệ có một",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 40,
+      "title": "Kế thừa, abstract và ghi đè",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 41,
+      "title": "Interface và đa hình theo hành vi",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 42,
+      "title": "Bổ sung: xử lý lỗi chuyển chuỗi thành số",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 43,
+      "title": "Enum và tập trạng thái hữu hạn",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    },
+    {
+      "lesson_id": 44,
+      "title": "Từ UML đến mô hình đăng ký khóa học",
+      "language": "Java",
+      "compiled": true,
+      "passed_cases": 3
+    }
+  ]
+}

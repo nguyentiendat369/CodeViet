@@ -1,0 +1,43 @@
+﻿@model List<CourseSummary>
+@{
+    ViewBag.Title = "Học lập trình C# và Java";
+    var selectedLanguage = (string)ViewBag.SelectedLanguage;
+    var languages = (string[])ViewBag.Languages;
+    var csharpCourses = Model.Where(x => x.Course.Language == "C#").ToList();
+}
+<section class="page-width catalog-page course-catalog">
+    <div class="eyebrow">CHỌN NGÔN NGỮ, HỌC TỪ NỀN TẢNG</div>
+    <div class="page-heading"><div><h1>Mỗi ngôn ngữ.<br />Một hành trình mới.</h1><p>Chọn C# hoặc Java để bắt đầu. Mỗi lộ trình có bài học,<br class="desktop-only" /> ví dụ và bài tập riêng, cùng tiến độ được lưu cho bạn.</p></div><span class="count-pill">@Model.Count học phần</span></div>
+    <nav class="language-filters" aria-label="Lọc học phần theo ngôn ngữ">
+        <a href="@Url.Content("~/hoc-phan")" class="@(selectedLanguage == null ? "selected" : "")" aria-current="@(selectedLanguage == null ? "page" : null)">Tất cả</a>
+        @foreach (var language in languages)
+        {
+            <a href="@Url.Action("Index", "Courses", new { language = language, id = "" })" class="@(selectedLanguage == language ? "selected" : "")" aria-current="@(selectedLanguage == language ? "page" : null)">@language</a>
+        }
+    </nav>
+    @foreach (var language in languages)
+    {
+        var courses = Model.Where(x => x.Course.Language == language).ToList();
+        if (courses.Count == 0) { continue; }
+        <section class="language-course-group @(language == "Java" ? "java-course-group" : "")" data-language-group="@language">
+            <div class="section-title-row language-section-title"><div><div class="eyebrow">@(language == "Java" ? "MỘT LỘ TRÌNH ĐỘC LẬP" : "TỪ CÚ PHÁP ĐẾN THUẬT TOÁN")</div><h2>Lập trình @language</h2></div><span class="small muted">@courses.Count học phần</span></div>
+            @if (language == "C#")
+            {
+                <p class="language-group-description">Bắt đầu với C# cơ bản, rồi tiến đến hướng đối tượng, cấu trúc dữ liệu và lập trình thi đấu.</p>
+                <div class="course-roadmap" aria-label="Thứ tự học C# gợi ý">
+                    @foreach (var item in csharpCourses)
+                    {
+                        <a href="@Url.Action("Details", "Courses", new { id = item.Course.CourseId })"><span>@item.Course.SortOrder.ToString("00")</span><strong>@item.Course.Title</strong><span class="roadmap-arrow" aria-hidden="true">→</span></a>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="language-group-description">Học từ chương trình Java đầu tiên đến lớp, đối tượng và kế thừa. Bạn có thể bắt đầu Java mà không cần học C# trước.</p>
+            }
+            <div class="course-grid">@foreach (var item in courses) { @Html.Partial("_CourseCard", item) }</div>
+        </section>
+    }
+    @if (Model.Count == 0) { <div class="empty-card"><h2>Học phần đang được chuẩn bị.</h2><p>Quay lại sau để khám phá những bài học mới.</p></div> }
+    <div class="curriculum-note"><span class="note-icon" aria-hidden="true">{ }</span><p>Nội dung tiếng Việt được CodeViet tự biên soạn theo chủ đề của các giáo trình tham khảo. Học phần Java sử dụng SCJA làm tài liệu định hướng, kèm ví dụ và bài tập mới.</p></div>
+</section>

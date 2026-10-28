@@ -1,0 +1,194 @@
+from pathlib import Path
+from html.parser import HTMLParser
+from html import unescape
+from http.cookiejar import CookieJar
+import json
+import re
+import uuid
+import sys
+from urllib.request import build_opener, Request, HTTPCookieProcessor, HTTPRedirectHandler
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+
+BASE = 'http://localhost:5085'
+sys.stdout.reconfigure(encoding='utf-8')
+NONCE = uuid.uuid4().hex[:12]
+EMAIL = 'qa-' + NONCE + '@codeviet.local'
+PASSWORD = 'SmokeTest123456'
+checks = []
+print(json.dumps({'test_nonce':NONCE}), flush=True)
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+class Inputs(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.values = {}
+        self.elements = []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        self.elements.append((tag, a))
+        if tag == 'input' and 'name' in a:
+            self.values[a['name']] = a.get('value', '')
+
+class Client:
+    def __init__(self):
+        self.opener = build_opener(HTTPCookieProcessor(CookieJar()), NoRedirect())
+    def request(self, path, fields=None):
+        req = Request(BASE + path, data=None if fields is None else urlencode(fields).encode(), headers={'Origin': BASE})
+        try:
+            response = self.opener.open(req, timeout=45)
+        except HTTPError as error:
+            response = error
+        return response.code, response.read().decode('utf-8', 'replace'), response.headers
+    def token(self, path):
+        code, html, headers = self.request(path)
+        assert code == 200, (path, code)
+        parser = Inputs(); parser.feed(html)
+        return parser.values['__RequestVerificationToken']
+    def post(self, get_path, post_path, fields):
+        data = dict(fields, __RequestVerificationToken=self.token(get_path))
+        return self.request(post_path, data)
+
+def check(name, condition):
+    assert condition, name
+    checks.append(name)
+    print('PASS', name)
+
+def elements(html, attribute):
+    parser = Inputs(); parser.feed(html)
+    return [a for tag, a in parser.elements if attribute in a]
+
+def progress_for(html, course_id):
+    return next(a for a in elements(html, 'data-completed') if a.get('data-course-id') == str(course_id))
+
+guest = Client()
+for path in ['/', '/Courses', '/Courses/Details/1', '/hoc/1', '/hoc/3', '/hoc/10', '/Exercises', '/bai-tap/2', '/Account/Login', '/Account/Register']:
+    status, html, _ = guest.request(path)
+    check('public page ' + path, status == 200 and 'Server Error' not in html)
+check('guest cannot view progress', guest.request('/Progress')[0] == 302)
+check('guest cannot view admin', guest.request('/Admin')[0] == 302)
+status, html, _ = guest.request('/Exercises?q=T%C3%ADnh+t%E1%BB%95ng+hai+s%E1%BB%91')
+check('exercise search', status == 200 and html.count('class="exercise-card"') == 1)
+status, html, _ = guest.request('/bai-tap/2')
+check('hidden tests not exposed', html.count('class="sample-grid"') == 1 and '-2\n7' not in html)
+check('registration requires CSRF', guest.request('/Account/Register', {'FullName':'QA','Email':EMAIL,'Password':PASSWORD,'ConfirmPassword':PASSWORD})[0] >= 400)
+for path in ['/Tests/curriculum-fixture.json','/Tests/last-run.json','/Database/CodeViet-schema.sql','/packages/EntityFramework.6.5.2/lib/net45/EntityFramework.dll']:
+    check('internal file not served ' + path, guest.request(path)[0] in [302,403,404])
+
+status, html, _ = guest.request('/Courses')
+course_cards = elements(html, 'data-total')
+course_ids = list(dict.fromkeys(int(a['data-course-id']) for a in course_cards))
+check('five published courses', status == 200 and len(course_ids) == 5)
+java_course_id = next(int(a['data-course-id']) for a in course_cards if a.get('data-language') == 'Java')
+expected_lesson_counts = {course_id: (16 if course_id == java_course_id else 10 if course_id == 1 else 6) for course_id in course_ids}
+check('catalog lesson counts are accurate', {int(a['data-course-id']): int(a['data-total']) for a in course_cards} == expected_lesson_counts)
+for language, expected_count in [('C#',4),('Java',1)]:
+    status, filtered, _ = guest.request('/Courses?' + urlencode({'language':language}))
+    cards = elements(filtered, 'data-total')
+    check('language catalog filter ' + language, status == 200 and len(cards) == expected_count and all(a.get('data-language') == language for a in cards))
+check('unknown language rejected', guest.request('/Courses?language=JavaScript')[0] == 404)
+course_lessons = {}
+course_exercises = {}
+for course_id in course_ids:
+    status, html, _ = guest.request('/Courses/Details/' + str(course_id))
+    lesson_ids = list(dict.fromkeys(int(a['data-lesson-id']) for a in elements(html, 'data-lesson-id') if 'href' in a))
+    check('course syllabus ' + str(course_id), status == 200 and len(lesson_ids) == expected_lesson_counts[course_id])
+    course_lessons[course_id] = lesson_ids
+    for lesson_id in [lesson_ids[0], lesson_ids[-1]]:
+        status, lesson_html, _ = guest.request('/hoc/' + str(lesson_id))
+        roots = elements(lesson_html, 'data-lesson-id')
+        check('lesson belongs to selected course ' + str(lesson_id), status == 200 and any(a.get('data-course-id') == str(course_id) for a in roots))
+        pagination = re.search(r'<div class="lesson-pagination">(.*?)</div>', lesson_html, re.S)
+        pagination_ids = [int(value) for value in re.findall(r'href="/hoc/(\d+)"', pagination.group(1))] if pagination else []
+        check('pagination stays within course ' + str(lesson_id), pagination is not None and all(value in lesson_ids for value in pagination_ids))
+    status, filtered, _ = guest.request('/Exercises?course=' + str(course_id))
+    exercise_cards = elements(filtered, 'data-exercise-id')
+    course_exercises[course_id] = [int(a['data-exercise-id']) for a in exercise_cards]
+    check('course exercise filter ' + str(course_id), status == 200 and len(exercise_cards) == (16 if course_id == java_course_id else 15 if course_id == 1 else 6) and all(a.get('data-course-id') == str(course_id) for a in exercise_cards))
+check('unknown course returns 404', guest.request('/Courses/Details/999999')[0] == 404)
+check('chapter from another course rejected', guest.request('/Exercises?course=2&chapter=1')[0] == 404)
+
+student = Client()
+status, _, headers = student.post('/Account/Register', '/Account/Register', {'FullName':'CodeViet QA', 'Email':EMAIL, 'Password':PASSWORD, 'ConfirmPassword':PASSWORD, 'Role':'Admin'})
+check('registration succeeds', status == 302)
+check('role overposting rejected', student.request('/Admin')[0] in [302, 403])
+status, html, _ = student.request('/Progress')
+check('new account has no progress', status == 200 and all(a['data-completed'] == '0' for a in elements(html, 'data-completed')) and len(elements(html, 'data-completed')) == 5)
+status, _, _ = student.post('/hoc/3', '/Learn/Complete/3', {})
+check('complete lesson saves', status == 302)
+student.post('/hoc/3', '/Learn/Complete/3', {})
+status, html, _ = student.request('/Progress')
+check('completion is idempotent', progress_for(html, 1)['data-completed'] == '1' and progress_for(html, 1)['data-total'] == '10')
+new_course_id = next(value for value in course_ids if value != 1)
+new_lesson_id = course_lessons[new_course_id][0]
+status, _, _ = student.post('/hoc/' + str(new_lesson_id), '/Learn/Complete/' + str(new_lesson_id), {})
+check('new course completion saves', status == 302)
+status, html, _ = student.request('/Progress')
+check('course progress is independent', progress_for(html, 1)['data-completed'] == '1' and progress_for(html, new_course_id)['data-completed'] == '1' and progress_for(html, new_course_id)['data-total'] == '6')
+java_lesson_id = course_lessons[java_course_id][0]
+status, _, _ = student.post('/hoc/' + str(java_lesson_id), '/Learn/Complete/' + str(java_lesson_id), {})
+check('Java lesson completion saves', status == 302)
+status, html, _ = student.request('/Progress')
+check('Java progress independent of C#', progress_for(html, 1)['data-completed'] == '1' and progress_for(html, java_course_id)['data-completed'] == '1' and progress_for(html, java_course_id)['data-total'] == '16')
+source = 'using System; class Program { static void Main() { if (1 < 2) Console.WriteLine("<script>QA</script>"); } }'
+status, _, _ = student.post('/bai-tap/2', '/Exercises/Submit', {'ExerciseId':2, 'SourceCode':source})
+check('code with HTML characters saves', status == 302)
+status, html, _ = student.request('/Progress')
+match = re.search(r'href="(/Progress/Submission/\d+)"', html)
+check('submission listed in private history', match is not None)
+status, html, _ = student.request(match.group(1))
+check('code is HTML encoded', status == 200 and '&lt;script&gt;QA&lt;/script&gt;' in html and '<script>QA</script>' not in html)
+check('no invented grading', 'Chờ máy chấm' in html and 'chưa thực thi và chấm code' in html)
+check('cannot view another student submission', student.request('/Progress/Submission/1')[0] == 404)
+java_exercise_id = course_exercises[java_course_id][0]
+status, html, _ = student.request('/bai-tap/' + str(java_exercise_id))
+check('Java editor uses Main.java', status == 200 and 'Main.java' in html and 'public class Main' in html and 'using System;' not in html)
+check('Java exercise shows only sample test', html.count('class="sample-grid"') == 1)
+java_source = 'public class Main { public static void main(String[] args) { System.out.println("<script>QA Java</script>"); } }'
+status, _, _ = student.post('/bai-tap/' + str(java_exercise_id), '/Exercises/Submit', {'ExerciseId':java_exercise_id,'SourceCode':java_source})
+check('Java source saves without false grading', status == 302)
+status, html, _ = student.request('/Progress')
+java_match = re.search(r'href="(/Progress/Submission/\d+)"', html)
+status, html, _ = student.request(java_match.group(1))
+check('Java history preserves language and encoded code', status == 200 and 'Main.java' in html and '&lt;script&gt;QA Java&lt;/script&gt;' in html and 'Chờ máy chấm' in html)
+
+admin = Client()
+status, _, headers = admin.post('/Account/Login', '/Account/Login', {'Email':'admin@codeviet.local','Password':'Admin@123456','ReturnUrl':'https://example.invalid/'})
+check('login avoids external redirects', status == 302 and headers.get('Location','').startswith('/Progress'))
+check('internal fixture denied even to admin', admin.request('/Tests/curriculum-fixture.json')[0] in [302,403,404])
+for path in ['/Admin','/Admin/Course/1','/Admin/Course/' + str(java_course_id),'/Admin/Course','/Admin/Chapter/1','/Admin/Chapter','/Admin/Lesson/3','/Admin/Lesson','/Admin/Exercise/2','/Admin/Exercise','/Admin/Tests/2','/Admin/Test?exerciseId=3']:
+    status, html, _ = admin.request(path)
+    check('admin view '+path, status == 200 and 'Server Error' not in html)
+status, html, _ = admin.post('/Admin/Course/1', '/Admin/Course', {'CourseId':1,'Slug':'csharp-co-ban','Title':'QA language guard','Language':'Java','Description':'QA language guard','Level':'QA','Prerequisites':'','ReferenceTitle':'','ReferenceUrl':'','ReferenceNote':'','SortOrder':1,'IsPublished':'true'})
+check('existing course language is immutable', status == 200 and 'được giữ cố định' in unescape(html))
+status, html, _ = admin.post('/Admin/Chapter/1', '/Admin/Chapter', {'ChapterId':1,'CourseId':java_course_id,'Title':'QA hierarchy guard','SortOrder':9002,'IsPublished':'true'})
+check('authored chapter cannot change language', status == 200 and 'không thể chuyển sang ngôn ngữ khác' in unescape(html))
+course_fields = {'CourseId':0,'Slug':'qa-'+NONCE,'Title':'QA Course '+NONCE,'Language':'C#','Description':'Curriculum QA fixture','Level':'QA','Prerequisites':'','ReferenceTitle':'','ReferenceUrl':'','ReferenceNote':'','SortOrder':9000,'IsPublished':'false'}
+status, _, _ = admin.post('/Admin/Course', '/Admin/Course', course_fields)
+check('admin can create course draft', status == 302)
+check('course draft visible to admin', 'QA Course '+NONCE in admin.request('/Admin')[1])
+check('course draft hidden publicly', 'QA Course '+NONCE not in guest.request('/Courses')[1])
+status, html, _ = admin.post('/Admin/Course', '/Admin/Course', dict(course_fields, Slug='csharp-co-ban', SortOrder=9001))
+check('duplicate course slug rejected', status == 200 and 'đã được sử dụng' in unescape(html))
+status, html, _ = admin.post('/Admin/Course', '/Admin/Course', dict(course_fields, Slug='qa-url-'+NONCE, SortOrder=9001, ReferenceUrl='ftp://example.com/book'))
+check('course reference requires HTTP or HTTPS', status == 200 and 'http://' in html)
+status, html, _ = admin.post('/Admin/Course', '/Admin/Course', dict(course_fields, Slug='qa-lang-'+NONCE, SortOrder=9001, Language='JavaScript'))
+check('unsupported course language rejected', status == 200 and 'validation-summary-errors' in html)
+check('unknown admin course returns 404', admin.request('/Admin/Course/999999')[0] == 404)
+status, _, _ = admin.post('/Admin/Chapter', '/Admin/Chapter', {'ChapterId':0,'CourseId':1,'Title':'QA '+NONCE,'SortOrder':9000,'IsPublished':'false'})
+check('admin can create chapter draft', status == 302)
+status, html, _ = admin.request('/Admin')
+check('created chapter visible to admin', 'QA '+NONCE in html)
+check('chapter draft hidden publicly', 'QA '+NONCE not in guest.request('/')[1])
+status, sql, _ = admin.request('/Admin/Schema')
+check('admin schema export', status == 200 and 'CREATE TABLE' in sql.upper() and '[dbo].[Users]' in sql and '[dbo].[Courses]' in sql and '[CourseId]' in sql and '[Language]' in sql and '[ReferenceNote]' in sql)
+database = Path(__file__).resolve().parents[1] / 'Database'
+database.mkdir(exist_ok=True)
+(database/'CodeViet-schema.sql').write_text(sql, encoding='utf-8')
+check('guest cannot export schema', guest.request('/Admin/Schema')[0] == 302)
+result = {'passed':len(checks),'checks':checks,'nonce':NONCE,'test_email':EMAIL}
+(Path(__file__).parent/'last-run.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+print(json.dumps({'passed':len(checks),'cleanup_nonce':NONCE}))

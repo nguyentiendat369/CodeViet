@@ -1,0 +1,3 @@
+# Working files outside the source tree: browser profiles, generated reports and zip backups.
+tmp/
+output/

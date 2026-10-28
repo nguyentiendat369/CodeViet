@@ -1,0 +1,13 @@
+﻿@model Chapter
+@{ ViewBag.Title = Model.ChapterId == 0 ? "Thêm chương" : "Sửa chương"; }
+<section class="edit-page page-width"><div class="breadcrumbs"><a href="@Url.Action("Index", new { id = "" })">Quản trị</a><span>/</span><span>@ViewBag.Title</span></div><h1>@ViewBag.Title</h1>
+@using (Html.BeginForm("Chapter", "Admin", FormMethod.Post, new { @class = "content-form" }))
+{
+    @Html.AntiForgeryToken() @Html.HiddenFor(x => x.ChapterId) @Html.ValidationSummary(false, "", new { @class = "validation-summary" })
+    <label for="CourseId">Học phần</label>@Html.DropDownListFor(x => x.CourseId, (SelectList)ViewBag.Courses, "Chọn học phần", new { required = "required" })
+    <label for="Title">Tên chương</label>@Html.TextBoxFor(x => x.Title, new { required = "required", maxlength = "180" })
+    <label for="SortOrder">Thứ tự trong học phần</label>@Html.TextBoxFor(x => x.SortOrder, new { type = "number", min = "1", required = "required" })
+    <label class="checkbox-label">@Html.CheckBoxFor(x => x.IsPublished)<span>Xuất bản chương học</span></label>
+    <div class="form-actions"><button class="button" type="submit">Lưu chương</button><a class="button button-outline" href="@Url.Action("Index", new { id = "" })">Quay lại</a></div>
+}
+</section>

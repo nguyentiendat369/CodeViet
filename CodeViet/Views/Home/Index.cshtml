@@ -1,0 +1,27 @@
+﻿@model HomeIndexModel
+@{ ViewBag.Title = "Học lập trình C# và Java bằng tiếng Việt"; var javaCourse = Model.Courses.FirstOrDefault(x => x.Course.Language == "Java"); }
+<section class="hero page-width">
+    <div class="hero-copy">
+        <div class="eyebrow"><span class="tiny-dot"></span>HỌC LẬP TRÌNH BẰNG TIẾNG VIỆT</div>
+        <h1>Học code.<br />Đi xa hơn<br /><span>mỗi ngày.</span></h1>
+        <p class="hero-description">Bắt đầu với C# hoặc Java, từ cú pháp đến đối tượng.<br class="desktop-only" /> Đọc, viết và từng bước tự giải bài toán của bạn.</p>
+        <div class="hero-actions"><a class="button button-large" href="@Url.Action("Lesson", "Learn", new { id = 1 })">Bắt đầu với C# <span aria-hidden="true">→</span></a>@if (javaCourse != null) { <a class="button button-outline button-large" href="@Url.Action("Details", "Courses", new { id = javaCourse.Course.CourseId })">Khám phá Java <span aria-hidden="true">↗</span></a> } else { <a class="link-arrow" href="@Url.Content("~/hoc-phan")">Khám phá học phần <span aria-hidden="true">↗</span></a> }</div>
+        <div class="hero-facts"><span><strong>@Model.LessonCount</strong> bài học</span><span><strong>@Model.ExerciseCount</strong> bài tập</span><span><strong>@Model.Courses.Count.ToString("00")</strong> học phần</span></div>
+    </div>
+    <div class="hero-art" aria-label="Ví dụ chương trình Hello World bằng C#">
+        <div class="floating-label"><span class="tiny-dot"></span>Viết dòng code đầu tiên</div>
+        <div class="code-window">
+            <div class="window-bar"><span class="window-dots"><i></i><i></i><i></i></span><span>hello-world.cs</span><span class="code-language">C#</span></div>
+            <div class="window-code"><div class="code-line"><span class="ln">01</span><span><b>using</b> System;</span></div><div class="code-line"><span class="ln">02</span><span></span></div><div class="code-line"><span class="ln">03</span><span><b>class</b> <em>Program</em></span></div><div class="code-line"><span class="ln">04</span><span>{</span></div><div class="code-line"><span class="ln">05</span><span>&nbsp;&nbsp;<b>static void</b> Main()</span></div><div class="code-line"><span class="ln">06</span><span>&nbsp;&nbsp;{</span></div><div class="code-line"><span class="ln">07</span><span>&nbsp;&nbsp;&nbsp;&nbsp;Console.WriteLine(<mark>"Xin chào, C#!"</mark>);</span></div><div class="code-line"><span class="ln">08</span><span>&nbsp;&nbsp;}</span></div><div class="code-line"><span class="ln">09</span><span>}</span></div></div>
+            <div class="window-result"><div><span class="result-dot"></span>KẾT QUẢ VÍ DỤ</div><p>Xin chào, C#!<span class="cursor"></span></p></div>
+        </div>
+        <div class="art-note"><span class="note-icon" aria-hidden="true">{ }</span><div><strong>Một bài học, một bước tiến.</strong><span>Bắt đầu từ những điều cơ bản.</span></div></div>
+        <span class="art-spark spark-one" aria-hidden="true">+</span><span class="art-spark spark-two" aria-hidden="true">*</span>
+    </div>
+</section>
+<section class="path-section" id="lo-trinh"><div class="page-width">
+    <div class="section-heading"><div><div class="eyebrow">LỘ TRÌNH CỦA BẠN</div><h2>Một nền tảng vững.<br />Nhiều hướng để tiến xa.</h2></div><p>@Model.Courses.Count học phần từ cơ bản đến thuật toán.<br />Chọn ngôn ngữ và học phần bạn muốn khám phá.</p></div>
+    <div class="course-grid home-course-grid">@foreach (var item in Model.Courses) { @Html.Partial("_CourseCard", item) }</div>
+    <div class="path-bottom"><p>Nội dung tự biên soạn bằng tiếng Việt, tham khảo giáo trình C#, SCJA và lập trình thi đấu. Lộ trình Java bắt đầu độc lập từ nền tảng.</p><a class="link-arrow" href="@Url.Content("~/hoc-phan")">Xem toàn bộ lộ trình ↗</a></div>
+</div></section>
+<section class="practice-section page-width"><div class="practice-mark" aria-hidden="true">if <span>(</span>bạn bắt đầu<span>)</span><br />{ bạn sẽ tiến bộ; }</div><div><div class="eyebrow">HỌC ĐI ĐÔI VỚI THỰC HÀNH</div><h2>Thử sức với<br />bài tập đầu tiên.</h2><p>Đọc đề, viết chương trình và lưu lại bài làm.<br />Mỗi lần luyện tập giúp bạn hiểu code hơn.</p><a class="button" href="@Url.Action("Details", "Exercises",new {id=2})">Tính tổng hai số <span aria-hidden="true">→</span></a></div></section>

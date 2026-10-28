@@ -33,6 +33,31 @@ class Inputs(HTMLParser):
         if tag == 'input' and 'name' in a:
             self.values[a['name']] = a.get('value', '')
 
+class FormFields(HTMLParser):
+    # Values an admin edit form posts back; the caller sets checkboxes explicitly.
+    def __init__(self):
+        super().__init__()
+        self.values = {}
+        self.field = None
+        self.text = []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'input' and 'name' in a and a.get('type') != 'checkbox':
+            self.values[a['name']] = a.get('value', '')
+        elif tag in ('textarea', 'select') and 'name' in a:
+            self.field, self.text = a['name'], []
+            if tag == 'select': self.values[self.field] = ''
+        elif tag == 'option' and self.field and 'selected' in a:
+            self.values[self.field] = a.get('value', '')
+    def handle_data(self, data):
+        if self.field: self.text.append(data)
+    def handle_endtag(self, tag):
+        if tag == 'textarea' and self.field:
+            # Like a browser, drop the newline Razor writes right after <textarea>.
+            text = ''.join(self.text)
+            self.values[self.field] = text[2:] if text.startswith('\r\n') else text[1:] if text.startswith('\n') else text
+        if tag in ('textarea', 'select'): self.field = None
+
 class Client:
     def __init__(self):
         self.opener = build_opener(HTTPCookieProcessor(CookieJar()), NoRedirect())
@@ -183,6 +208,49 @@ check('admin can create chapter draft', status == 302)
 status, html, _ = admin.request('/Admin')
 check('created chapter visible to admin', 'QA '+NONCE in html)
 check('chapter draft hidden publicly', 'QA '+NONCE not in guest.request('/')[1])
+
+def admin_form(path):
+    status, html, _ = admin.request(path)
+    assert status == 200, (path, status)
+    parser = FormFields(); parser.feed(html)
+    return parser.values
+def home_links(prefix):
+    status, html, _ = guest.request('/')
+    assert status == 200, ('/', status)
+    return [int(value) for value in re.findall(r'href="/' + prefix + r'/(\d+)"', html)]
+def resolves(prefix, ids):
+    return all(guest.request('/%s/%d' % (prefix, value))[0] == 200 for value in ids)
+first_csharp_course = next(int(a['data-course-id']) for a in course_cards if a.get('data-language') == 'C#')
+start_lessons, start_exercises = home_links('hoc'), home_links('bai-tap')
+check('home starts at first C# lesson', start_lessons == [course_lessons[first_csharp_course][0]] and resolves('hoc', start_lessons))
+check('home exercise link is published', len(start_exercises) == 1 and resolves('bai-tap', start_exercises))
+# Hide what the home page links to, then restore it: the links must follow published content, not fixed IDs.
+for prefix, kind, hidden in [('hoc', 'Lesson', start_lessons[0]), ('bai-tap', 'Exercise', start_exercises[0])]:
+    edit_path = '/Admin/%s/%d' % (kind, hidden)
+    fields = admin_form(edit_path)
+    try:
+        check('admin hides home ' + kind.lower(), admin.post(edit_path, '/Admin/' + kind, dict(fields, IsPublished='false'))[0] == 302)
+        links = home_links(prefix)
+        check('home skips hidden ' + kind.lower(), len(links) == 1 and hidden not in links and resolves(prefix, links))
+    finally:
+        restored = admin.post(edit_path, '/Admin/' + kind, dict(fields, IsPublished='true'))[0]
+    check('home ' + kind.lower() + ' restored', restored == 302 and guest.request('/%s/%d' % (prefix, hidden))[0] == 200)
+
+# Lesson text and statements quote generic types such as HashSet<T>; request validation must not reject them.
+status, html, _ = admin.request('/Admin')
+qa_chapter_id = int(re.search(r'<strong>QA ' + NONCE + r'</strong>.*?href="/Admin/Chapter/(\d+)"', html, re.S).group(1))
+status, _, _ = admin.post('/Admin/Lesson', '/Admin/Lesson', {'LessonId':0,'ChapterId':qa_chapter_id,'Title':'QA lesson '+NONCE,'ContentHtml':'HashSet<T> giữ giá trị duy nhất khi a < b.\n<script>alert("qa")</script>','SampleCode':'var seen = new HashSet<int>();','SortOrder':1,'IsPublished':'false'})
+check('admin saves lesson text with generics', status == 302)
+status, html, _ = admin.request('/Admin')
+qa_lesson_id = int(re.search(r'<strong>QA lesson ' + NONCE + r'</strong>.*?href="/Admin/Lesson/(\d+)"', html, re.S).group(1))
+status, html, _ = admin.request('/Admin/Lesson/' + str(qa_lesson_id))
+check('lesson text with generics stored and encoded', status == 200 and 'HashSet&lt;T&gt;' in html and '<script>alert' not in html and guest.request('/hoc/' + str(qa_lesson_id))[0] == 404)
+status, _, _ = admin.post('/Admin/Exercise', '/Admin/Exercise', {'ExerciseId':0,'LessonId':qa_lesson_id,'Title':'QA exercise '+NONCE,'Statement':'Dùng HashSet<int> để đếm; in <b>một</b> dòng.','StarterCode':'','TimeLimitMs':2000,'MemoryLimitMb':128,'IsPublished':'false'})
+check('admin saves exercise statement with generics', status == 302)
+status, html, _ = admin.request('/Admin')
+qa_exercise_id = int(re.search(r'<strong>QA exercise ' + NONCE + r'</strong>.*?href="/Admin/Exercise/(\d+)"', html, re.S).group(1))
+status, html, _ = admin.request('/Admin/Exercise/' + str(qa_exercise_id))
+check('exercise statement with generics stored and encoded', status == 200 and 'HashSet&lt;int&gt;' in html and '<b>một</b>' not in html)
 status, sql, _ = admin.request('/Admin/Schema')
 check('admin schema export', status == 200 and 'CREATE TABLE' in sql.upper() and '[dbo].[Users]' in sql and '[dbo].[Courses]' in sql and '[CourseId]' in sql and '[Language]' in sql and '[ReferenceNote]' in sql)
 database = Path(__file__).resolve().parents[1] / 'Database'

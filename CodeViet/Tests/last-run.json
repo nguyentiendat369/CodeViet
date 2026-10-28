@@ -1,5 +1,5 @@
 {
-  "passed": 102,
+  "passed": 114,
   "checks": [
     "public page /",
     "public page /Courses",
@@ -101,9 +101,21 @@
     "admin can create chapter draft",
     "created chapter visible to admin",
     "chapter draft hidden publicly",
+    "home starts at first C# lesson",
+    "home exercise link is published",
+    "admin hides home lesson",
+    "home skips hidden lesson",
+    "home lesson restored",
+    "admin hides home exercise",
+    "home skips hidden exercise",
+    "home exercise restored",
+    "admin saves lesson text with generics",
+    "lesson text with generics stored and encoded",
+    "admin saves exercise statement with generics",
+    "exercise statement with generics stored and encoded",
     "admin schema export",
     "guest cannot export schema"
   ],
-  "nonce": "faaaf514b478",
-  "test_email": "qa-faaaf514b478@codeviet.local"
+  "nonce": "fdb6d403df0f",
+  "test_email": "qa-fdb6d403df0f@codeviet.local"
 }

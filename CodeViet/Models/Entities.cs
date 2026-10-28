@@ -94,7 +94,8 @@ namespace CodeViet.Models
         [Required, StringLength(180)]
         public string Title { get; set; }
 
-        [Required]
+        // Lesson text quotes generic types such as HashSet<T>; views encode it on output.
+        [AllowHtml, Required]
         public string ContentHtml { get; set; }
 
         [AllowHtml]
@@ -112,7 +113,7 @@ namespace CodeViet.Models
         [Required, StringLength(180)]
         public string Title { get; set; }
 
-        [Required]
+        [AllowHtml, Required]
         public string Statement { get; set; }
 
         [AllowHtml]

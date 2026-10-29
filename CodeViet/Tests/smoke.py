@@ -251,6 +251,29 @@ status, html, _ = admin.request('/Admin')
 qa_exercise_id = int(re.search(r'<strong>QA exercise ' + NONCE + r'</strong>.*?href="/Admin/Exercise/(\d+)"', html, re.S).group(1))
 status, html, _ = admin.request('/Admin/Exercise/' + str(qa_exercise_id))
 check('exercise statement with generics stored and encoded', status == 200 and 'HashSet&lt;int&gt;' in html and '<b>một</b>' not in html)
+
+# Content rules. Rejected posts also leave Title blank, so a broken rule still cannot move or save anything.
+java_chapter_id = int(admin_form('/Admin/Lesson/' + str(java_lesson_id))['ChapterId'])
+lesson_fields = {'ContentHtml':'QA','SampleCode':'','IsPublished':'false'}
+exercise_fields = {'Statement':'QA','StarterCode':'','TimeLimitMs':2000,'MemoryLimitMb':128,'IsPublished':'false'}
+for name, kind, fields, message in [
+    ('lesson cannot move to another language', 'Lesson', dict(lesson_fields, LessonId=qa_lesson_id, ChapterId=java_chapter_id, SortOrder=9003), 'Bài học không thể chuyển sang ngôn ngữ khác'),
+    ('exercise cannot move to another language', 'Exercise', dict(exercise_fields, ExerciseId=qa_exercise_id, LessonId=java_lesson_id), 'Bài tập không thể chuyển sang ngôn ngữ khác'),
+    ('duplicate chapter order rejected', 'Chapter', {'ChapterId':0,'CourseId':1,'SortOrder':9000,'IsPublished':'false'}, 'Thứ tự này đã được sử dụng trong học phần'),
+    ('duplicate lesson order rejected', 'Lesson', dict(lesson_fields, LessonId=0, ChapterId=qa_chapter_id, SortOrder=1), 'không trùng trong chương'),
+    ('chapter requires existing course', 'Chapter', {'ChapterId':0,'CourseId':999999,'SortOrder':9004,'IsPublished':'false'}, 'Chọn học phần hợp lệ'),
+    ('lesson requires existing chapter', 'Lesson', dict(lesson_fields, LessonId=0, ChapterId=999999, SortOrder=1), 'Chọn chương hợp lệ'),
+    ('exercise requires existing lesson', 'Exercise', dict(exercise_fields, ExerciseId=0, LessonId=999999), 'Chọn bài học hợp lệ'),
+]:
+    status, html, _ = admin.post('/Admin/' + kind, '/Admin/' + kind, dict(fields, Title=''))
+    check(name, status == 200 and message in unescape(html))
+exercise_path = '/Admin/Exercise/' + str(qa_exercise_id)
+status, html, _ = admin.post(exercise_path, '/Admin/Exercise', dict(admin_form(exercise_path), IsPublished='true'))
+still_draft = not any(a.get('name') == 'IsPublished' and 'checked' in a for a in elements(admin.request(exercise_path)[1], 'name'))
+check('exercise without tests stays draft', status == 200 and 'thêm bộ kiểm thử trước khi xuất bản' in unescape(html) and still_draft)
+# Exercise 2 has the student's submission. Oversized input means a broken lock re-renders the form instead of saving.
+status, _, headers = admin.post('/Admin/Test?exerciseId=2', '/Admin/Test', {'TestCaseId':0,'ExerciseId':2,'InputData':'x' * 4001,'ExpectedOutput':'','IsSample':'false','SortOrder':999})
+check('tests locked after submissions', status == 302 and headers.get('Location', '').endswith('/Admin/Tests/2') and re.search(r'class="notice error"[^>]*>Bộ kiểm thử đã có bài nộp', unescape(admin.request('/Admin/Tests/2')[1])) is not None)
 status, sql, _ = admin.request('/Admin/Schema')
 check('admin schema export', status == 200 and 'CREATE TABLE' in sql.upper() and '[dbo].[Users]' in sql and '[dbo].[Courses]' in sql and '[CourseId]' in sql and '[Language]' in sql and '[ReferenceNote]' in sql)
 database = Path(__file__).resolve().parents[1] / 'Database'

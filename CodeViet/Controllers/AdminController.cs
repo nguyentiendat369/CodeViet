@@ -1,14 +1,22 @@
-using System;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
 using CodeViet.Models;
+using CodeViet.Services;
 
 namespace CodeViet.Controllers
 {
     [Authorize(Roles = "Admin")]
     public class AdminController : BaseController
     {
+        readonly ContentRules rules;
+
+        public AdminController()
+        {
+            rules = new ContentRules(Db);
+        }
+
         public ActionResult Schema()
         {
             var context = (
@@ -71,48 +79,10 @@ namespace CodeViet.Controllers
                 Course model
         )
         {
-            if (model.Language != "C#" && model.Language != "Java")
-                ModelState.AddModelError("Language", "Chọn ngôn ngữ C# hoặc Java.");
-            if (
-                model.SortOrder < 1
-                || Db.Courses.Any(x =>
-                    x.SortOrder == model.SortOrder && x.CourseId != model.CourseId
-                )
-            )
-                ModelState.AddModelError(
-                    "SortOrder",
-                    "Thứ tự phải lớn hơn 0 và không trùng học phần khác."
-                );
-            if (Db.Courses.Any(x => x.Slug == model.Slug && x.CourseId != model.CourseId))
-                ModelState.AddModelError("Slug", "Mã học phần này đã được sử dụng.");
-            Uri reference;
-            if (
-                !string.IsNullOrWhiteSpace(model.ReferenceUrl)
-                && (
-                    !Uri.TryCreate(model.ReferenceUrl, UriKind.Absolute, out reference)
-                    || (
-                        reference.Scheme != Uri.UriSchemeHttp
-                        && reference.Scheme != Uri.UriSchemeHttps
-                    )
-                )
-            )
-                ModelState.AddModelError(
-                    "ReferenceUrl",
-                    "Liên kết tham khảo phải bắt đầu bằng http:// hoặc https://."
-                );
             var entity = model.CourseId == 0 ? new Course() : Db.Courses.Find(model.CourseId);
             if (entity == null)
                 return HttpNotFound();
-            if (entity.CourseId != 0 && entity.Slug != model.Slug)
-                ModelState.AddModelError(
-                    "Slug",
-                    "Mã học phần được giữ cố định để bảo toàn dữ liệu khởi tạo."
-                );
-            if (entity.CourseId != 0 && entity.Language != model.Language)
-                ModelState.AddModelError(
-                    "Language",
-                    "Ngôn ngữ học phần được giữ cố định để bảo toàn bài học và lịch sử bài nộp."
-                );
+            AddErrors(rules.ForCourse(model, entity));
             if (!ModelState.IsValid)
                 return View(model);
             entity.Slug = model.Slug;
@@ -171,38 +141,7 @@ namespace CodeViet.Controllers
             var entity = model.ChapterId == 0 ? new Chapter() : Db.Chapters.Find(model.ChapterId);
             if (entity == null)
                 return HttpNotFound();
-            if (model.SortOrder < 1)
-                ModelState.AddModelError("SortOrder", "Thứ tự phải lớn hơn 0.");
-            if (!Db.Courses.Any(x => x.CourseId == model.CourseId))
-                ModelState.AddModelError("CourseId", "Chọn học phần hợp lệ.");
-            if (
-                Db.Chapters.Any(x =>
-                    x.CourseId == model.CourseId
-                    && x.SortOrder == model.SortOrder
-                    && x.ChapterId != model.ChapterId
-                )
-            )
-                ModelState.AddModelError("SortOrder", "Thứ tự này đã được sử dụng trong học phần.");
-            if (
-                entity.ChapterId != 0
-                && entity.CourseId != model.CourseId
-                && Db.Lessons.Any(x => x.ChapterId == entity.ChapterId)
-            )
-            {
-                var originalLanguage = Db
-                    .Courses.Where(x => x.CourseId == entity.CourseId)
-                    .Select(x => x.Language)
-                    .FirstOrDefault();
-                var destinationLanguage = Db
-                    .Courses.Where(x => x.CourseId == model.CourseId)
-                    .Select(x => x.Language)
-                    .FirstOrDefault();
-                if (destinationLanguage != null && originalLanguage != destinationLanguage)
-                    ModelState.AddModelError(
-                        "CourseId",
-                        "Chương đã có bài học không thể chuyển sang ngôn ngữ khác. Hãy tạo chương mới."
-                    );
-            }
+            AddErrors(rules.ForChapter(model, entity));
             if (!ModelState.IsValid)
             {
                 ViewBag.Courses = new SelectList(
@@ -247,36 +186,7 @@ namespace CodeViet.Controllers
             var entity = model.LessonId == 0 ? new Lesson() : Db.Lessons.Find(model.LessonId);
             if (entity == null)
                 return HttpNotFound();
-            if (!Db.Chapters.Any(x => x.ChapterId == model.ChapterId))
-                ModelState.AddModelError("ChapterId", "Chọn chương hợp lệ.");
-            if (
-                model.SortOrder < 1
-                || Db.Lessons.Any(x =>
-                    x.ChapterId == model.ChapterId
-                    && x.SortOrder == model.SortOrder
-                    && x.LessonId != model.LessonId
-                )
-            )
-                ModelState.AddModelError(
-                    "SortOrder",
-                    "Thứ tự phải lớn hơn 0 và không trùng trong chương."
-                );
-            if (entity.LessonId != 0 && entity.ChapterId != model.ChapterId)
-            {
-                var originalLanguage = Db
-                    .Chapters.Where(x => x.ChapterId == entity.ChapterId)
-                    .Select(x => x.Course.Language)
-                    .FirstOrDefault();
-                var destinationLanguage = Db
-                    .Chapters.Where(x => x.ChapterId == model.ChapterId)
-                    .Select(x => x.Course.Language)
-                    .FirstOrDefault();
-                if (destinationLanguage != null && originalLanguage != destinationLanguage)
-                    ModelState.AddModelError(
-                        "ChapterId",
-                        "Bài học không thể chuyển sang ngôn ngữ khác. Hãy tạo bài học mới với mã nguồn phù hợp."
-                    );
-            }
+            AddErrors(rules.ForLesson(model, entity));
             if (!ModelState.IsValid)
             {
                 ViewBag.Chapters = ChapterOptions(model.ChapterId);
@@ -324,35 +234,7 @@ namespace CodeViet.Controllers
                 model.ExerciseId == 0 ? new Exercise() : Db.Exercises.Find(model.ExerciseId);
             if (entity == null)
                 return HttpNotFound();
-            if (!Db.Lessons.Any(x => x.LessonId == model.LessonId))
-                ModelState.AddModelError("LessonId", "Chọn bài học hợp lệ.");
-            if (
-                model.IsPublished
-                && (
-                    model.ExerciseId == 0
-                    || !Db.TestCases.Any(x => x.ExerciseId == model.ExerciseId)
-                )
-            )
-                ModelState.AddModelError(
-                    "IsPublished",
-                    "Lưu bản nháp và thêm bộ kiểm thử trước khi xuất bản."
-                );
-            if (entity.ExerciseId != 0 && entity.LessonId != model.LessonId)
-            {
-                var originalLanguage = Db
-                    .Lessons.Where(x => x.LessonId == entity.LessonId)
-                    .Select(x => x.Chapter.Course.Language)
-                    .FirstOrDefault();
-                var destinationLanguage = Db
-                    .Lessons.Where(x => x.LessonId == model.LessonId)
-                    .Select(x => x.Chapter.Course.Language)
-                    .FirstOrDefault();
-                if (destinationLanguage != null && originalLanguage != destinationLanguage)
-                    ModelState.AddModelError(
-                        "LessonId",
-                        "Bài tập không thể chuyển sang ngôn ngữ khác. Hãy tạo bài tập mới để giữ đúng mã nguồn và lịch sử bài nộp."
-                    );
-            }
+            AddErrors(rules.ForExercise(model, entity));
             if (!ModelState.IsValid)
             {
                 ViewBag.Lessons = LessonOptions(model.LessonId);
@@ -378,7 +260,7 @@ namespace CodeViet.Controllers
             if (exercise == null)
                 return HttpNotFound();
             ViewBag.Exercise = exercise;
-            ViewBag.HasSubmissions = Db.Submissions.Any(x => x.ExerciseId == id);
+            ViewBag.HasSubmissions = rules.TestsLocked(id);
             return View(
                 Db.TestCases.Where(x => x.ExerciseId == id).OrderBy(x => x.SortOrder).ToList()
             );
@@ -420,22 +302,13 @@ namespace CodeViet.Controllers
         {
             if (!Db.Exercises.Any(x => x.ExerciseId == model.ExerciseId))
                 return HttpNotFound();
-            if (Db.Submissions.Any(x => x.ExerciseId == model.ExerciseId))
+            if (rules.TestsLocked(model.ExerciseId))
             {
                 TempData["Error"] =
                     "Bộ kiểm thử đã có bài nộp được giữ ổn định. Tạo bài tập mới để thay đổi bộ test.";
                 return RedirectToAction("Tests", new { id = model.ExerciseId });
             }
-            if ((model.InputData ?? "").Length > 4000 || (model.ExpectedOutput ?? "").Length > 4000)
-                ModelState.AddModelError("", "Dữ liệu mỗi test tối đa 4.000 ký tự.");
-            if (
-                Db.TestCases.Any(x =>
-                    x.ExerciseId == model.ExerciseId
-                    && x.SortOrder == model.SortOrder
-                    && x.TestCaseId != model.TestCaseId
-                )
-            )
-                ModelState.AddModelError("SortOrder", "Thứ tự test không được trùng.");
+            AddErrors(rules.ForTest(model));
             if (!ModelState.IsValid)
                 return View(model);
             var entity =
@@ -456,6 +329,12 @@ namespace CodeViet.Controllers
             Db.SaveChanges();
             TempData["Success"] = "Đã lưu bộ kiểm thử.";
             return RedirectToAction("Tests", new { id = model.ExerciseId });
+        }
+
+        private void AddErrors(IEnumerable<RuleError> errors)
+        {
+            foreach (var error in errors)
+                ModelState.AddModelError(error.Field, error.Message);
         }
 
         private SelectList ChapterOptions(int? selected)

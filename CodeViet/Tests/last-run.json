@@ -1,5 +1,5 @@
 {
-  "passed": 114,
+  "passed": 123,
   "checks": [
     "public page /",
     "public page /Courses",
@@ -113,9 +113,18 @@
     "lesson text with generics stored and encoded",
     "admin saves exercise statement with generics",
     "exercise statement with generics stored and encoded",
+    "lesson cannot move to another language",
+    "exercise cannot move to another language",
+    "duplicate chapter order rejected",
+    "duplicate lesson order rejected",
+    "chapter requires existing course",
+    "lesson requires existing chapter",
+    "exercise requires existing lesson",
+    "exercise without tests stays draft",
+    "tests locked after submissions",
     "admin schema export",
     "guest cannot export schema"
   ],
-  "nonce": "fdb6d403df0f",
-  "test_email": "qa-fdb6d403df0f@codeviet.local"
+  "nonce": "e07505727c45",
+  "test_email": "qa-e07505727c45@codeviet.local"
 }

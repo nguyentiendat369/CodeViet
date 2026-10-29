@@ -24,14 +24,12 @@ namespace CodeViet.Controllers
                 if (!selectedChapter.Any())
                     return HttpNotFound();
             }
-            var query = Db
-                .Exercises.Include(x => x.Lesson.Chapter.Course)
-                .Where(x =>
-                    x.IsPublished
-                    && x.Lesson.IsPublished
-                    && x.Lesson.Chapter.IsPublished
-                    && x.Lesson.Chapter.Course.IsPublished
-                );
+            var query = Db.Exercises.Where(x =>
+                x.IsPublished
+                && x.Lesson.IsPublished
+                && x.Lesson.Chapter.IsPublished
+                && x.Lesson.Chapter.Course.IsPublished
+            );
             if (!string.IsNullOrWhiteSpace(q))
                 query = query.Where(x => x.Title.Contains(q));
             if (course.HasValue)
@@ -53,7 +51,55 @@ namespace CodeViet.Controllers
                 .OrderBy(x => x.Course.SortOrder)
                 .ThenBy(x => x.SortOrder)
                 .ToList();
-            return View(query.OrderBy(x => x.ExerciseId).ToList());
+            return View(ExerciseCards(query));
+        }
+
+        // Cards show titles and course labels only, so statements, starter code and lesson text stay in the database.
+        private static System.Collections.Generic.List<Exercise> ExerciseCards(IQueryable<Exercise> query)
+        {
+            return query
+                .OrderBy(x => x.ExerciseId)
+                .Select(x => new
+                {
+                    x.ExerciseId,
+                    x.LessonId,
+                    x.Title,
+                    LessonTitle = x.Lesson.Title,
+                    x.Lesson.ChapterId,
+                    ChapterTitle = x.Lesson.Chapter.Title,
+                    x.Lesson.Chapter.CourseId,
+                    CourseTitle = x.Lesson.Chapter.Course.Title,
+                    CourseLanguage = x.Lesson.Chapter.Course.Language,
+                    CourseLevel = x.Lesson.Chapter.Course.Level,
+                })
+                .ToList()
+                .Select(x => new Exercise
+                {
+                    ExerciseId = x.ExerciseId,
+                    LessonId = x.LessonId,
+                    Title = x.Title,
+                    IsPublished = true,
+                    Lesson = new Lesson
+                    {
+                        LessonId = x.LessonId,
+                        ChapterId = x.ChapterId,
+                        Title = x.LessonTitle,
+                        Chapter = new Chapter
+                        {
+                            ChapterId = x.ChapterId,
+                            CourseId = x.CourseId,
+                            Title = x.ChapterTitle,
+                            Course = new Course
+                            {
+                                CourseId = x.CourseId,
+                                Title = x.CourseTitle,
+                                Language = x.CourseLanguage,
+                                Level = x.CourseLevel,
+                            },
+                        },
+                    },
+                })
+                .ToList();
         }
 
         public ActionResult Details(int? id)

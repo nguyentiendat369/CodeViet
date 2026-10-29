@@ -209,11 +209,21 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.Chapter
                     IsPublished = x.IsPublished,
                 })
                 .ToList();
+            // Summaries only count and order lessons, so ContentHtml and SampleCode stay in the database.
             var lessons = db
-                .Lessons.AsNoTracking()
-                .Where(x => x.IsPublished && x.Chapter.IsPublished && x.Chapter.Course.IsPublished)
+                .Lessons.Where(x => x.IsPublished && x.Chapter.IsPublished && x.Chapter.Course.IsPublished)
                 .OrderBy(x => x.SortOrder)
                 .ThenBy(x => x.LessonId)
+                .Select(x => new { x.LessonId, x.ChapterId, x.Title, x.SortOrder })
+                .ToList()
+                .Select(x => new Lesson
+                {
+                    LessonId = x.LessonId,
+                    ChapterId = x.ChapterId,
+                    Title = x.Title,
+                    SortOrder = x.SortOrder,
+                    IsPublished = true,
+                })
                 .ToList();
             var exercises = db
                 .Exercises.Where(x =>

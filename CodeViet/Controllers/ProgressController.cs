@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
@@ -51,12 +52,7 @@ namespace CodeViet.Controllers
                         .ThenBy(x => x.Chapter.SortOrder)
                         .ThenBy(x => x.SortOrder)
                         .FirstOrDefault(),
-                    History = Db
-                        .Submissions.Include(x => x.Exercise.Lesson.Chapter.Course)
-                        .Where(x => x.UserId == user.UserId)
-                        .OrderByDescending(x => x.SubmittedAt)
-                        .Take(30)
-                        .ToList(),
+                    History = RecentHistory(user.UserId),
                 }
             );
         }
@@ -70,6 +66,42 @@ namespace CodeViet.Controllers
             if (submission == null)
                 return HttpNotFound();
             return View(submission);
+        }
+
+        // The history table shows status and exercise names only, so source code and lesson text stay in the database.
+        private List<Submission> RecentHistory(int userId)
+        {
+            return Db
+                .Submissions.Where(x => x.UserId == userId)
+                .OrderByDescending(x => x.SubmittedAt)
+                .Take(30)
+                .Select(x => new
+                {
+                    x.SubmissionId,
+                    x.ExerciseId,
+                    x.Status,
+                    x.Score,
+                    x.SubmittedAt,
+                    ExerciseTitle = x.Exercise.Title,
+                    CourseLanguage = x.Exercise.Lesson.Chapter.Course.Language,
+                })
+                .ToList()
+                .Select(x => new Submission
+                {
+                    SubmissionId = x.SubmissionId,
+                    UserId = userId,
+                    ExerciseId = x.ExerciseId,
+                    Status = x.Status,
+                    Score = x.Score,
+                    SubmittedAt = x.SubmittedAt,
+                    Exercise = new Exercise
+                    {
+                        ExerciseId = x.ExerciseId,
+                        Title = x.ExerciseTitle,
+                        Lesson = new Lesson { Chapter = new Chapter { Course = new Course { Language = x.CourseLanguage } } },
+                    },
+                })
+                .ToList();
         }
     }
 }

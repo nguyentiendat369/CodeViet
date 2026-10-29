@@ -34,13 +34,7 @@ namespace CodeViet.Controllers
             if (lesson == null)
                 return HttpNotFound();
             int courseId = lesson.Chapter.CourseId;
-            var lessons = published
-                .Where(x => x.Chapter.CourseId == courseId)
-                .OrderBy(x => x.Chapter.SortOrder)
-                .ThenBy(x => x.ChapterId)
-                .ThenBy(x => x.SortOrder)
-                .ThenBy(x => x.LessonId)
-                .ToList();
+            var lessons = CourseLessons(published, courseId);
             var done = new HashSet<int>();
             if (Request.IsAuthenticated)
             {
@@ -110,6 +104,50 @@ namespace CodeViet.Controllers
             }
             TempData["Success"] = "Đã lưu tiến độ bài học của bạn.";
             return RedirectToAction("Lesson", new { id });
+        }
+
+        // The sidebar and pager need only ids, titles and chapters, so the other lessons' text stays in the database.
+        // Lessons of one chapter share one Chapter object because the sidebar groups by it.
+        private static List<Lesson> CourseLessons(IQueryable<Lesson> published, int courseId)
+        {
+            var rows = published
+                .Where(x => x.Chapter.CourseId == courseId)
+                .OrderBy(x => x.Chapter.SortOrder)
+                .ThenBy(x => x.ChapterId)
+                .ThenBy(x => x.SortOrder)
+                .ThenBy(x => x.LessonId)
+                .Select(x => new
+                {
+                    x.LessonId,
+                    x.ChapterId,
+                    x.Title,
+                    x.SortOrder,
+                    ChapterTitle = x.Chapter.Title,
+                    ChapterSortOrder = x.Chapter.SortOrder,
+                })
+                .ToList();
+            var chapters = rows.GroupBy(x => x.ChapterId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => new Chapter
+                    {
+                        ChapterId = g.Key,
+                        CourseId = courseId,
+                        Title = g.First().ChapterTitle,
+                        SortOrder = g.First().ChapterSortOrder,
+                        IsPublished = true,
+                    }
+                );
+            return rows.Select(x => new Lesson
+                {
+                    LessonId = x.LessonId,
+                    ChapterId = x.ChapterId,
+                    Chapter = chapters[x.ChapterId],
+                    Title = x.Title,
+                    SortOrder = x.SortOrder,
+                    IsPublished = true,
+                })
+                .ToList();
         }
     }
 }

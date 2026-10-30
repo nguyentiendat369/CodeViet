@@ -132,6 +132,36 @@ namespace CodeViet.Models
         public int Submissions { get; set; }
     }
 
+    public class SearchPage
+    {
+        public string Query { get; set; }
+
+        // False when the query was empty or shorter than two characters.
+        public bool Searched { get; set; }
+        public List<SearchHit> Courses { get; set; } = new List<SearchHit>();
+        public List<SearchHit> Lessons { get; set; } = new List<SearchHit>();
+        public List<SearchHit> Exercises { get; set; } = new List<SearchHit>();
+        public int Total => Courses.Count + Lessons.Count + Exercises.Count;
+    }
+
+    public class SearchHit
+    {
+        public int Id { get; set; }
+        public string Language { get; set; }
+        public string Context { get; set; }
+
+        // Every term matched the title, so the hit is listed before matches found only in the text.
+        public bool InTitle { get; set; }
+        public List<TextPart> Title { get; set; }
+        public List<TextPart> Snippet { get; set; }
+    }
+
+    public class TextPart
+    {
+        public string Text { get; set; }
+        public bool IsMatch { get; set; }
+    }
+
     public class TestEditModel
     {
         public int TestCaseId { get; set; }

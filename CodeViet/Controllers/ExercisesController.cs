@@ -8,6 +8,8 @@ namespace CodeViet.Controllers
 {
     public class ExercisesController : BaseController
     {
+        // Titles quote code such as List<int>, which request validation rejects; the view encodes q.
+        [ValidateInput(false)]
         public ActionResult Index(string q, int? chapter, int? course)
         {
             if (

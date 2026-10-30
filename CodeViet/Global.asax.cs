@@ -55,6 +55,11 @@ namespace CodeViet
                 }
             );
             RouteTable.Routes.MapRoute(
+                "Search",
+                "tim-kiem",
+                new { controller = "Search", action = "Index" }
+            );
+            RouteTable.Routes.MapRoute(
                 "Default",
                 "{controller}/{action}/{id}",
                 new

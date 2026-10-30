@@ -7,7 +7,7 @@
     <title>@ViewBag.Title · CodeViet</title>
     <meta name="description" content="Học lập trình C# và Java bằng tiếng Việt. Đọc bài học, luyện tập theo từng ngôn ngữ và lưu tiến độ trên CodeViet." />
     <link rel="icon" type="image/svg+xml" href="@Url.Content("~/Content/favicon.svg")" />
-    <link rel="stylesheet" href="@(Url.Content("~/Content/site.css") + "?v=20261030.8")" />
+    <link rel="stylesheet" href="@(Url.Content("~/Content/site.css") + "?v=20261030.10")" />
 </head>
 <body>
 <a class="skip-link" href="#main">Đến nội dung chính</a>
@@ -19,6 +19,7 @@
         <a class="@(current == "Exercises" ? "active" : "")" href="@Url.Action("Index", "Exercises", new { id = "" })">Luyện tập</a>
         <a class="@(current == "Progress" ? "active" : "")" href="@Url.Action("Index", "Progress", new { id = "" })">Tiến độ của tôi</a>
         @if (User.IsInRole("Admin")) { <a class="@(current == "Admin" ? "active" : "")" href="@Url.Action("Index", "Admin", new { id = "" })">Quản trị</a> }
+        <form class="header-search" action="@Url.Content("~/tim-kiem")" method="get" role="search"><input type="search" name="q" placeholder="Tìm bài học, bài tập" aria-label="Tìm bài học, bài tập" maxlength="100" /><button type="submit" aria-label="Tìm kiếm"><span aria-hidden="true">⌕</span></button></form>
     </nav>
     <div class="header-actions">
     @if (Request.IsAuthenticated)

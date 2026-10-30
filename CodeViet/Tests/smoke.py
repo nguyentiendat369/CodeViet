@@ -4,6 +4,7 @@ from html import unescape
 from http.cookiejar import CookieJar
 import json
 import re
+import unicodedata
 import uuid
 import sys
 from urllib.request import build_opener, Request, HTTPCookieProcessor, HTTPRedirectHandler
@@ -89,6 +90,13 @@ def elements(html, attribute):
 def progress_for(html, course_id):
     return next(a for a in elements(html, 'data-completed') if a.get('data-course-id') == str(course_id))
 
+def search(client, query):
+    return client.request('/tim-kiem?' + urlencode({'q':query}))
+
+def without_marks(text):
+    text = ''.join(c for c in unicodedata.normalize('NFD', text) if not unicodedata.combining(c))
+    return text.replace('đ', 'd').replace('Đ', 'D').lower()
+
 guest = Client()
 for path in ['/', '/Courses', '/Courses/Details/1', '/hoc/1', '/hoc/3', '/hoc/10', '/Exercises', '/bai-tap/2', '/Account/Login', '/Account/Register']:
     status, html, _ = guest.request(path)
@@ -97,6 +105,19 @@ check('guest cannot view progress', guest.request('/Progress')[0] == 302)
 check('guest cannot view admin', guest.request('/Admin')[0] == 302)
 status, html, _ = guest.request('/Exercises?q=T%C3%ADnh+t%E1%BB%95ng+hai+s%E1%BB%91')
 check('exercise search', status == 200 and html.count('class="exercise-card"') == 1)
+status, html, _ = guest.request('/Exercises?' + urlencode({'q':'List<int>'}))
+check('exercise search accepts code', status == 200 and 'List&lt;int&gt;' in html)
+check('header search on every page', '<form class="header-search" action="/tim-kiem" method="get" role="search">' in guest.request('/')[1])
+lesson_title = unescape(re.search(r'<h1>(.*?)</h1>', guest.request('/hoc/3')[1], re.S).group(1))
+for name, query in [('search finds lesson by title', lesson_title), ('search ignores marks and case', without_marks(lesson_title))]:
+    status, html, _ = search(guest, query)
+    check(name, status == 200 and 'href="/hoc/3"' in html)
+status, html, _ = search(guest, 'tinh tong hai so')
+check('search finds exercise without marks', status == 200 and 'href="/bai-tap/2"' in html)
+status, html, _ = search(guest, '<script>alert(1)</script> List<int>')
+check('search query with code is encoded', status == 200 and '&lt;script&gt;alert(1)&lt;/script&gt; List&lt;int&gt;' in html and '<script>alert' not in html)
+status, html, _ = guest.request('/tim-kiem')
+check('empty search lists nothing', status == 200 and 'class="search-hit"' not in html)
 status, html, _ = guest.request('/bai-tap/2')
 check('hidden tests not exposed', html.count('class="sample-grid"') == 1 and '-2\n7' not in html)
 check('registration requires CSRF', guest.request('/Account/Register', {'FullName':'QA','Email':EMAIL,'Password':PASSWORD,'ConfirmPassword':PASSWORD})[0] >= 400)
@@ -196,6 +217,7 @@ status, _, _ = admin.post('/Admin/Course', '/Admin/Course', course_fields)
 check('admin can create course draft', status == 302)
 check('course draft visible to admin', 'QA Course '+NONCE in admin.request('/Admin')[1])
 check('course draft hidden publicly', 'QA Course '+NONCE not in guest.request('/Courses')[1])
+check('course draft hidden from search', 'class="search-hit"' not in search(guest, 'QA Course '+NONCE)[1])
 status, html, _ = admin.post('/Admin/Course', '/Admin/Course', dict(course_fields, Slug='csharp-co-ban', SortOrder=9001))
 check('duplicate course slug rejected', status == 200 and 'đã được sử dụng' in unescape(html))
 status, html, _ = admin.post('/Admin/Course', '/Admin/Course', dict(course_fields, Slug='qa-url-'+NONCE, SortOrder=9001, ReferenceUrl='ftp://example.com/book'))
@@ -228,10 +250,13 @@ check('home exercise link is published', len(start_exercises) == 1 and resolves(
 for prefix, kind, hidden in [('hoc', 'Lesson', start_lessons[0]), ('bai-tap', 'Exercise', start_exercises[0])]:
     edit_path = '/Admin/%s/%d' % (kind, hidden)
     fields = admin_form(edit_path)
+    link = 'href="/%s/%d"' % (prefix, hidden)
+    check('search finds home ' + kind.lower(), link in search(guest, fields['Title'])[1])
     try:
         check('admin hides home ' + kind.lower(), admin.post(edit_path, '/Admin/' + kind, dict(fields, IsPublished='false'))[0] == 302)
         links = home_links(prefix)
         check('home skips hidden ' + kind.lower(), len(links) == 1 and hidden not in links and resolves(prefix, links))
+        check('search skips hidden ' + kind.lower(), link not in search(guest, fields['Title'])[1])
     finally:
         restored = admin.post(edit_path, '/Admin/' + kind, dict(fields, IsPublished='true'))[0]
     check('home ' + kind.lower() + ' restored', restored == 302 and guest.request('/%s/%d' % (prefix, hidden))[0] == 200)
@@ -245,6 +270,7 @@ status, html, _ = admin.request('/Admin')
 qa_lesson_id = int(re.search(r'<strong>QA lesson ' + NONCE + r'</strong>.*?href="/Admin/Lesson/(\d+)"', html, re.S).group(1))
 status, html, _ = admin.request('/Admin/Lesson/' + str(qa_lesson_id))
 check('lesson text with generics stored and encoded', status == 200 and 'HashSet&lt;T&gt;' in html and '<script>alert' not in html and guest.request('/hoc/' + str(qa_lesson_id))[0] == 404)
+check('lesson draft hidden from search', 'class="search-hit"' not in search(guest, 'QA lesson '+NONCE)[1])
 status, _, _ = admin.post('/Admin/Exercise', '/Admin/Exercise', {'ExerciseId':0,'LessonId':qa_lesson_id,'Title':'QA exercise '+NONCE,'Statement':'Dùng HashSet<int> để đếm; in <b>một</b> dòng.','StarterCode':'','TimeLimitMs':2000,'MemoryLimitMb':128,'IsPublished':'false'})
 check('admin saves exercise statement with generics', status == 302)
 status, html, _ = admin.request('/Admin')

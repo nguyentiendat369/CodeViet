@@ -1,5 +1,5 @@
 {
-  "passed": 123,
+  "passed": 136,
   "checks": [
     "public page /",
     "public page /Courses",
@@ -14,6 +14,13 @@
     "guest cannot view progress",
     "guest cannot view admin",
     "exercise search",
+    "exercise search accepts code",
+    "header search on every page",
+    "search finds lesson by title",
+    "search ignores marks and case",
+    "search finds exercise without marks",
+    "search query with code is encoded",
+    "empty search lists nothing",
     "hidden tests not exposed",
     "registration requires CSRF",
     "internal file not served /Tests/curriculum-fixture.json",
@@ -94,6 +101,7 @@
     "admin can create course draft",
     "course draft visible to admin",
     "course draft hidden publicly",
+    "course draft hidden from search",
     "duplicate course slug rejected",
     "course reference requires HTTP or HTTPS",
     "unsupported course language rejected",
@@ -103,14 +111,19 @@
     "chapter draft hidden publicly",
     "home starts at first C# lesson",
     "home exercise link is published",
+    "search finds home lesson",
     "admin hides home lesson",
     "home skips hidden lesson",
+    "search skips hidden lesson",
     "home lesson restored",
+    "search finds home exercise",
     "admin hides home exercise",
     "home skips hidden exercise",
+    "search skips hidden exercise",
     "home exercise restored",
     "admin saves lesson text with generics",
     "lesson text with generics stored and encoded",
+    "lesson draft hidden from search",
     "admin saves exercise statement with generics",
     "exercise statement with generics stored and encoded",
     "lesson cannot move to another language",
@@ -125,6 +138,6 @@
     "admin schema export",
     "guest cannot export schema"
   ],
-  "nonce": "4dbd32edd940",
-  "test_email": "qa-4dbd32edd940@codeviet.local"
+  "nonce": "36ae5cc8ef19",
+  "test_email": "qa-36ae5cc8ef19@codeviet.local"
 }

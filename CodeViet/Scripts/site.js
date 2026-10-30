@@ -112,6 +112,24 @@
             else courseFilter.form.submit();
         });
     }
+    // A submission the judge has not finished asks for its status until it is final.
+    document.querySelectorAll('[data-status-url]').forEach(badge => {
+        if (!['AwaitingJudge', 'Judging'].includes(badge.dataset.submissionStatus)) return;
+        let tries = 0;
+        const poll = async () => {
+            try {
+                const state = await (await fetch(badge.dataset.statusUrl, { credentials: 'same-origin' })).json();
+                badge.textContent = state.label;
+                badge.className = 'status-badge ' + state.tone;
+                if (!state.pending) {
+                    if (badge.hasAttribute('data-reload-when-judged')) window.location.reload();
+                    return;
+                }
+            } catch { /* The next poll tries again. */ }
+            if (++tries < 400) setTimeout(poll, 1500);
+        };
+        setTimeout(poll, 1500);
+    });
     const editor = document.querySelector('[data-code-editor]');
     if (!editor) return;
     const numbers = document.querySelector('.line-numbers');
@@ -145,4 +163,64 @@
     });
     document.getElementById('submission-form').addEventListener('submit', saveDraft);
     renderLines();
+    const runButton = document.querySelector('[data-run-code]');
+    const runPanel = document.getElementById('run-panel');
+    if (!runButton || !runPanel) return;
+    const runStatus = runPanel.querySelector('[data-run-status]');
+    const runBody = runPanel.querySelector('[data-run-body]');
+    const element = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    };
+    const ioBlock = (title, text) => {
+        const block = element('div');
+        block.append(element('h3', '', title), element('pre', '', text));
+        return block;
+    };
+    function showRun(state) {
+        runStatus.textContent = state.label;
+        runStatus.className = 'status-badge ' + state.tone;
+        runBody.replaceChildren();
+        if (state.pending) {
+            runBody.append(element('p', 'small muted', 'Máy chấm đang chạy code với các test mẫu…'));
+            return;
+        }
+        if (state.message) {
+            runBody.append(element('h3', 'run-message-title', state.status === 'CompilationError' ? 'Lỗi biên dịch' : 'Thông báo từ máy chấm'));
+            runBody.append(element('pre', 'judge-message', state.message));
+        }
+        (state.results || []).forEach((result, index) => {
+            const item = element('div', 'test-result');
+            const head = element('div', 'test-result-head');
+            head.append(element('strong', '', 'Test mẫu ' + (index + 1)), element('span', 'status-badge ' + (result.status === 'Accepted' ? 'accepted' : 'failed'), result.label), element('span', 'small muted', result.timeMs + ' ms'));
+            const grid = element('div', 'sample-grid test-io');
+            grid.append(ioBlock('ĐẦU VÀO', result.input || 'Không có dữ liệu'), ioBlock('KẾT QUẢ ĐÚNG', result.expected), ioBlock('CODE CỦA BẠN IN RA', result.output + (result.error ? '\n' + result.error : '')));
+            item.append(head, grid);
+            runBody.append(item);
+        });
+    }
+    runButton.addEventListener('click', async () => {
+        saveDraft();
+        runButton.disabled = true;
+        runPanel.hidden = false;
+        showRun({ label: 'Đang gửi', tone: 'pending', pending: true });
+        try {
+            const response = await fetch(runButton.dataset.runCode, { method: 'POST', body: new FormData(document.getElementById('submission-form')), credentials: 'same-origin' });
+            const started = await response.json();
+            if (!response.ok) throw new Error(started.error || 'Không gửi được code.');
+            for (let tries = 0; tries < 60; tries++) {
+                await new Promise(resolve => setTimeout(resolve, tries === 0 ? 400 : 750));
+                const state = await (await fetch(started.url, { credentials: 'same-origin' })).json();
+                showRun(state);
+                if (!state.pending) return;
+            }
+            showRun({ label: 'Chưa có kết quả', tone: 'system', pending: false, message: 'Máy chấm chưa phản hồi. Hãy chắc rằng CodeViet.Judge đang chạy.' });
+        } catch (error) {
+            showRun({ label: 'Không chạy được', tone: 'system', pending: false, message: error.message });
+        } finally {
+            runButton.disabled = false;
+        }
+    });
 })();

@@ -1,3 +1,14 @@
+create table [dbo].[CodeRuns] (
+    [CodeRunId] [int] not null identity,
+    [UserId] [int] not null,
+    [ExerciseId] [int] not null,
+    [SourceCode] [nvarchar](max) not null,
+    [Status] [nvarchar](40) not null,
+    [Message] [nvarchar](max) null,
+    [ResultsJson] [nvarchar](max) null,
+    [CreatedAt] [datetime] not null,
+    primary key ([CodeRunId])
+);
 create table [dbo].[Courses] (
     [CourseId] [int] not null identity,
     [Slug] [nvarchar](80) not null,
@@ -57,6 +68,7 @@ create table [dbo].[Submissions] (
     [Status] [nvarchar](40) not null,
     [Score] [decimal](5, 2) null,
     [SubmittedAt] [datetime] not null,
+    [JudgeMessage] [nvarchar](max) null,
     primary key ([SubmissionId])
 );
 create table [dbo].[SubmissionResults] (
@@ -87,9 +99,11 @@ create table [dbo].[Users] (
     [CreatedAt] [datetime] not null,
     primary key ([UserId])
 );
-alter table [dbo].[Chapters] add constraint [Chapter_Course] foreign key ([CourseId]) references [dbo].[Courses]([CourseId]);
+alter table [dbo].[CodeRuns] add constraint [CodeRun_Exercise] foreign key ([ExerciseId]) references [dbo].[Exercises]([ExerciseId]);
+alter table [dbo].[CodeRuns] add constraint [CodeRun_User] foreign key ([UserId]) references [dbo].[Users]([UserId]);
+alter table [dbo].[Chapters] add constraint [Course_Chapters] foreign key ([CourseId]) references [dbo].[Courses]([CourseId]);
+alter table [dbo].[Lessons] add constraint [Chapter_Lessons] foreign key ([ChapterId]) references [dbo].[Chapters]([ChapterId]);
 alter table [dbo].[Exercises] add constraint [Exercise_Lesson] foreign key ([LessonId]) references [dbo].[Lessons]([LessonId]);
-alter table [dbo].[Lessons] add constraint [Lesson_Chapter] foreign key ([ChapterId]) references [dbo].[Chapters]([ChapterId]);
 alter table [dbo].[LessonProgresses] add constraint [LessonProgress_Lesson] foreign key ([LessonId]) references [dbo].[Lessons]([LessonId]);
 alter table [dbo].[LessonProgresses] add constraint [LessonProgress_User] foreign key ([UserId]) references [dbo].[Users]([UserId]);
 alter table [dbo].[Submissions] add constraint [Submission_Exercise] foreign key ([ExerciseId]) references [dbo].[Exercises]([ExerciseId]);

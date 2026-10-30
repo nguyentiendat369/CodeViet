@@ -159,6 +159,30 @@ namespace CodeViet.Models
         [Range(0, 100)]
         public decimal? Score { get; set; }
         public DateTime SubmittedAt { get; set; }
+
+        // Compiler output, the error a sample test printed, or why the judge could not run the code.
+        public string JudgeMessage { get; set; }
+    }
+
+    // "Chạy thử": the judge runs the code on the sample tests only and keeps the result for an hour.
+    public class CodeRun
+    {
+        public int CodeRunId { get; set; }
+        public int UserId { get; set; }
+        public virtual User User { get; set; }
+        public int ExerciseId { get; set; }
+        public virtual Exercise Exercise { get; set; }
+
+        [AllowHtml, Required, MaxLength(20000)]
+        public string SourceCode { get; set; }
+
+        [Required, StringLength(40)]
+        public string Status { get; set; }
+        public string Message { get; set; }
+
+        // One entry per sample test, written by the judge worker.
+        public string ResultsJson { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 
     public class SubmissionResult
@@ -206,6 +230,7 @@ namespace CodeViet.Models
         public DbSet<TestCase> TestCases { get; set; }
         public DbSet<Submission> Submissions { get; set; }
         public DbSet<SubmissionResult> SubmissionResults { get; set; }
+        public DbSet<CodeRun> CodeRuns { get; set; }
         public DbSet<LessonProgress> LessonProgress { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder b)

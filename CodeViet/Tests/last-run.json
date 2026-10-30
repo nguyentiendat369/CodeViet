@@ -1,5 +1,5 @@
 {
-  "passed": 136,
+  "passed": 146,
   "checks": [
     "public page /",
     "public page /Courses",
@@ -76,14 +76,24 @@
     "code with HTML characters saves",
     "submission listed in private history",
     "code is HTML encoded",
-    "no invented grading",
+    "wrong output judged as wrong answer",
     "cannot view another student submission",
     "Java editor uses Main.java",
     "Java exercise shows only sample test",
     "Java source saves without false grading",
     "Java history preserves language and encoded code",
+    "run passes the sample tests",
+    "run shows compile errors",
+    "sandbox blocks network, site files, writes and processes",
+    "endless loop stops at the time limit",
+    "Java run passes the sample tests",
+    "guest cannot run code",
+    "correct submission saves",
+    "submission judged on every test",
+    "hidden test data stays hidden after judging",
     "login avoids external redirects",
     "internal fixture denied even to admin",
+    "another user cannot read a run",
     "admin view /Admin",
     "admin view /Admin/Course/1",
     "admin view /Admin/Course/8",
@@ -138,6 +148,6 @@
     "admin schema export",
     "guest cannot export schema"
   ],
-  "nonce": "36ae5cc8ef19",
-  "test_email": "qa-36ae5cc8ef19@codeviet.local"
+  "nonce": "ff8568ac4d3b",
+  "test_email": "qa-ff8568ac4d3b@codeviet.local"
 }

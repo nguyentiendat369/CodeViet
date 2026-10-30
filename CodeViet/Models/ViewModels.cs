@@ -102,6 +102,12 @@ namespace CodeViet.Models
         public List<Submission> History { get; set; }
     }
 
+    public class SubmissionPage
+    {
+        public Submission Submission { get; set; }
+        public List<SubmissionResult> Results { get; set; }
+    }
+
     public class SubmitModel
     {
         public int ExerciseId { get; set; }

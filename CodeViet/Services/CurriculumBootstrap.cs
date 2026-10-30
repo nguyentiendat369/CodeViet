@@ -35,7 +35,9 @@ CREATE TABLE dbo.CodeVietSchemaVersions (Version int NOT NULL CONSTRAINT PK_Code
 IF NOT EXISTS (SELECT 1 FROM dbo.CodeVietSchemaVersions WHERE Version=1)
 INSERT dbo.CodeVietSchemaVersions (Version, AppliedAtUtc) VALUES (1, SYSUTCDATETIME());
 IF NOT EXISTS (SELECT 1 FROM dbo.CodeVietSchemaVersions WHERE Version=2)
-INSERT dbo.CodeVietSchemaVersions (Version, AppliedAtUtc) VALUES (2, SYSUTCDATETIME());"
+INSERT dbo.CodeVietSchemaVersions (Version, AppliedAtUtc) VALUES (2, SYSUTCDATETIME());
+IF NOT EXISTS (SELECT 1 FROM dbo.CodeVietSchemaVersions WHERE Version=3)
+INSERT dbo.CodeVietSchemaVersions (Version, AppliedAtUtc) VALUES (3, SYSUTCDATETIME());"
                 );
                 transaction.Commit();
             }
@@ -111,6 +113,22 @@ IF NOT EXISTS (SELECT 1 FROM sys.foreign_key_columns f WHERE f.parent_object_id=
  EXEC(N'ALTER TABLE dbo.Chapters ADD CONSTRAINT FK_dbo_Chapters_dbo_Courses_CourseId FOREIGN KEY (CourseId) REFERENCES dbo.Courses(CourseId)');
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.Chapters') AND name=N'IX_CourseId')
  EXEC(N'CREATE INDEX IX_CourseId ON dbo.Chapters(CourseId)');"
+            );
+            // Version 3: the judge worker. Same shape as the EF model creates for a new database.
+            db.Database.ExecuteSqlCommand(
+                @"IF COL_LENGTH(N'dbo.Submissions', N'JudgeMessage') IS NULL
+ EXEC(N'ALTER TABLE dbo.Submissions ADD JudgeMessage nvarchar(max) NULL');
+IF OBJECT_ID(N'dbo.CodeRuns', N'U') IS NULL
+BEGIN
+ CREATE TABLE dbo.CodeRuns (
+ CodeRunId int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_dbo.CodeRuns] PRIMARY KEY,
+ UserId int NOT NULL CONSTRAINT [FK_dbo.CodeRuns_dbo.Users_UserId] FOREIGN KEY REFERENCES dbo.Users(UserId),
+ ExerciseId int NOT NULL CONSTRAINT [FK_dbo.CodeRuns_dbo.Exercises_ExerciseId] FOREIGN KEY REFERENCES dbo.Exercises(ExerciseId),
+ SourceCode nvarchar(max) NOT NULL, Status nvarchar(40) NOT NULL, Message nvarchar(max) NULL, ResultsJson nvarchar(max) NULL,
+ CreatedAt datetime NOT NULL);
+ CREATE INDEX IX_UserId ON dbo.CodeRuns(UserId);
+ CREATE INDEX IX_ExerciseId ON dbo.CodeRuns(ExerciseId);
+END"
             );
         }
 

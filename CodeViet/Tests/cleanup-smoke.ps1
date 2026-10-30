@@ -11,6 +11,7 @@ BEGIN TRANSACTION;
 DECLARE @UserId int = (SELECT UserId FROM dbo.Users WHERE Email = @Email);
 DELETE r FROM dbo.SubmissionResults r INNER JOIN dbo.Submissions s ON r.SubmissionId = s.SubmissionId WHERE s.UserId = @UserId;
 DELETE FROM dbo.Submissions WHERE UserId = @UserId;
+IF OBJECT_ID(N'dbo.CodeRuns', N'U') IS NOT NULL DELETE FROM dbo.CodeRuns WHERE UserId = @UserId;
 DELETE FROM dbo.LessonProgresses WHERE UserId = @UserId;
 DELETE FROM dbo.Users WHERE UserId = @UserId AND Email = @Email;
 DELETE e FROM dbo.Exercises e INNER JOIN dbo.Lessons l ON e.LessonId = l.LessonId INNER JOIN dbo.Chapters c ON l.ChapterId = c.ChapterId WHERE e.Title = @ExerciseTitle AND c.Title = @ChapterTitle AND NOT EXISTS (SELECT 1 FROM dbo.TestCases t WHERE t.ExerciseId = e.ExerciseId) AND NOT EXISTS (SELECT 1 FROM dbo.Submissions s WHERE s.ExerciseId = e.ExerciseId);

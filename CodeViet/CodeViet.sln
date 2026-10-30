@@ -4,6 +4,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeViet", "CodeViet.csproj", "{7159554D-F853-4BA1-B414-B7C55A7B5234}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeViet.Judge", "Judge\CodeViet.Judge.csproj", "{3C8E5D2A-6B1F-4E7A-9D40-2F5B8C1A7E63}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -11,6 +13,8 @@ Global
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{7159554D-F853-4BA1-B414-B7C55A7B5234}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{7159554D-F853-4BA1-B414-B7C55A7B5234}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C8E5D2A-6B1F-4E7A-9D40-2F5B8C1A7E63}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C8E5D2A-6B1F-4E7A-9D40-2F5B8C1A7E63}.Debug|Any CPU.Build.0 = Debug|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

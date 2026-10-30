@@ -36,7 +36,7 @@ namespace CodeViet.Controllers
                     AcceptedExercises = Db
                         .Submissions.Where(x =>
                             x.UserId == user.UserId
-                            && x.Status == "Accepted"
+                            && x.Status == JudgeStatus.Accepted
                             && x.Exercise.IsPublished
                             && x.Exercise.Lesson.IsPublished
                             && x.Exercise.Lesson.Chapter.IsPublished
@@ -65,7 +65,42 @@ namespace CodeViet.Controllers
                 .SingleOrDefault(x => x.SubmissionId == id && x.UserId == uid);
             if (submission == null)
                 return HttpNotFound();
-            return View(submission);
+            return View(
+                new SubmissionPage
+                {
+                    Submission = submission,
+                    // The view shows input and output for sample tests only; hidden tests show their verdict.
+                    Results = Db
+                        .SubmissionResults.Include(x => x.TestCase)
+                        .Where(x => x.SubmissionId == id)
+                        .OrderBy(x => x.TestCase.SortOrder)
+                        .ThenBy(x => x.TestCaseId)
+                        .ToList(),
+                }
+            );
+        }
+
+        // Polled by pages that show a submission the judge has not finished.
+        public ActionResult SubmissionStatus(int id)
+        {
+            int uid = CurrentUser.UserId;
+            var submission = Db
+                .Submissions.Where(x => x.SubmissionId == id && x.UserId == uid)
+                .Select(x => new { x.Status, x.Score })
+                .SingleOrDefault();
+            if (submission == null)
+                return HttpNotFound();
+            return Json(
+                new
+                {
+                    status = submission.Status,
+                    label = JudgeStatus.Label(submission.Status),
+                    tone = JudgeStatus.Tone(submission.Status),
+                    pending = JudgeStatus.IsPending(submission.Status),
+                    score = submission.Score,
+                },
+                JsonRequestBehavior.AllowGet
+            );
         }
 
         // The history table shows status and exercise names only, so source code and lesson text stay in the database.

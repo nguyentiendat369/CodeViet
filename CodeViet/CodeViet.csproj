@@ -14,7 +14,7 @@
 <Reference Include="Microsoft.Web.Infrastructure"><HintPath>packages\Microsoft.Web.Infrastructure.2.0.1\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath><Private>True</Private></Reference>
 <Reference Include="EntityFramework"><HintPath>packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath><Private>True</Private></Reference>
 <Reference Include="EntityFramework.SqlServer"><HintPath>packages\EntityFramework.6.5.2\lib\net45\EntityFramework.SqlServer.dll</HintPath><Private>True</Private></Reference></ItemGroup>
- <ItemGroup><Compile Include="**\*.cs" Exclude="bin\**;obj\**;packages\**"/><Content Include="**\*.cshtml;**\*.css;**\*.js;**\*.svg;**\*.config;Global.asax" Exclude="bin\**;obj\**;packages\**"/></ItemGroup>
+ <ItemGroup><Compile Include="**\*.cs" Exclude="bin\**;obj\**;packages\**;Judge\**"/><Content Include="**\*.cshtml;**\*.css;**\*.js;**\*.svg;**\*.config;Global.asax" Exclude="bin\**;obj\**;packages\**;Judge\**"/></ItemGroup>
  <ItemGroup><None Include="README.md;docs\**\*.md;Start-CodeViet.ps1;Tests\**\*.py;Tests\**\*.ps1;Tests\**\*.json;Database\**\*.sql;packages.config" /></ItemGroup>
  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets"/>
  <PropertyGroup><VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">17.0</VisualStudioVersion><VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath></PropertyGroup>

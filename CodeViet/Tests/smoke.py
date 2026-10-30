@@ -4,6 +4,7 @@ from html import unescape
 from http.cookiejar import CookieJar
 import json
 import re
+import time
 import unicodedata
 import uuid
 import sys
@@ -97,6 +98,21 @@ def without_marks(text):
     text = ''.join(c for c in unicodedata.normalize('NFD', text) if not unicodedata.combining(c))
     return text.replace('đ', 'd').replace('Đ', 'D').lower()
 
+# Trial runs and submissions need the judge worker (CodeViet.Judge.exe) to be running.
+def judged(client, path, seconds=90):
+    for _ in range(seconds * 2):
+        state = json.loads(client.request(path)[1])
+        if not state['pending']:
+            return state
+        time.sleep(0.5)
+    raise AssertionError('the judge did not finish ' + path + '; is CodeViet.Judge.exe running?')
+
+def run_code(client, exercise_id, source):
+    status, body, _ = client.post('/bai-tap/%d' % exercise_id, '/Exercises/Run', {'ExerciseId':exercise_id, 'SourceCode':source})
+    assert status == 200, ('run', status, body[:300])
+    url = json.loads(body)['url']
+    return url, judged(client, url)
+
 guest = Client()
 for path in ['/', '/Courses', '/Courses/Details/1', '/hoc/1', '/hoc/3', '/hoc/10', '/Exercises', '/bai-tap/2', '/Account/Login', '/Account/Register']:
     status, html, _ = guest.request(path)
@@ -187,7 +203,7 @@ match = re.search(r'href="(/Progress/Submission/\d+)"', html)
 check('submission listed in private history', match is not None)
 status, html, _ = student.request(match.group(1))
 check('code is HTML encoded', status == 200 and '&lt;script&gt;QA&lt;/script&gt;' in html and '<script>QA</script>' not in html)
-check('no invented grading', 'Chờ máy chấm' in html and 'chưa thực thi và chấm code' in html)
+check('wrong output judged as wrong answer', judged(student, match.group(1).replace('/Submission/', '/SubmissionStatus/'))['status'] == 'WrongAnswer')
 check('cannot view another student submission', student.request('/Progress/Submission/1')[0] == 404)
 java_exercise_id = course_exercises[java_course_id][0]
 status, html, _ = student.request('/bai-tap/' + str(java_exercise_id))
@@ -199,12 +215,35 @@ check('Java source saves without false grading', status == 302)
 status, html, _ = student.request('/Progress')
 java_match = re.search(r'href="(/Progress/Submission/\d+)"', html)
 status, html, _ = student.request(java_match.group(1))
-check('Java history preserves language and encoded code', status == 200 and 'Main.java' in html and '&lt;script&gt;QA Java&lt;/script&gt;' in html and 'Chờ máy chấm' in html)
+check('Java history preserves language and encoded code', status == 200 and 'Main.java' in html and '&lt;script&gt;QA Java&lt;/script&gt;' in html)
+
+# The judge: sample-test runs, the sandbox, and submissions judged on hidden tests too.
+csharp_sum = 'using System; class Program { static void Main() { long a = long.Parse(Console.ReadLine()); long b = long.Parse(Console.ReadLine()); Console.WriteLine(a + b); } }'
+run_url, state = run_code(student, 2, csharp_sum)
+check('run passes the sample tests', state['status'] == 'Accepted' and len(state['results']) == 1 and state['results'][0]['output'].strip() == state['results'][0]['expected'].strip())
+check('run shows compile errors', run_code(student, 2, 'class Program { static void Main() { int x = } }')[1]['message'].count('CS1525') > 0)
+site_file = str(Path(__file__).resolve().parents[1] / 'Web.config')
+escape = 'class Program { static void Main() { string open = ""; try { var c = new System.Net.Sockets.TcpClient(); if (c.ConnectAsync("127.0.0.1", 5085).Wait(1000)) open += "network "; } catch (System.Exception) { } try { System.IO.File.ReadAllText(@"' + site_file + '"); open += "files "; } catch (System.Exception) { } try { System.IO.File.WriteAllText("escape.txt", "x"); open += "writes "; } catch (System.Exception) { } try { System.Diagnostics.Process.Start("cmd.exe", "/c exit"); open += "processes"; } catch (System.Exception) { } System.Console.Write(open == "" ? "BLOCKED" : open); } }'
+check('sandbox blocks network, site files, writes and processes', run_code(student, 2, escape)[1]['results'][0]['output'] == 'BLOCKED')
+check('endless loop stops at the time limit', run_code(student, 2, 'class Program { static void Main() { while (true) { } } }')[1]['status'] == 'TimeLimitExceeded')
+java_page = student.request('/bai-tap/' + str(java_exercise_id))[1]
+java_sample = unescape(re.search(r'<h3>ĐẦU RA</h3><pre>(.*?)</pre>', java_page, re.S).group(1)).replace('\r', '')
+java_print = 'public class Main { public static void main(String[] args) { System.out.print("' + java_sample.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"); } }'
+check('Java run passes the sample tests', run_code(student, java_exercise_id, java_print)[1]['status'] == 'Accepted')
+check('guest cannot run code', guest.post('/bai-tap/2', '/Exercises/Run', {'ExerciseId':2, 'SourceCode':csharp_sum})[0] == 302)
+status, _, _ = student.post('/bai-tap/2', '/Exercises/Submit', {'ExerciseId':2, 'SourceCode':csharp_sum})
+check('correct submission saves', status == 302)
+submission_path = re.search(r'href="(/Progress/Submission/\d+)"', student.request('/Progress')[1]).group(1)
+state = judged(student, submission_path.replace('/Submission/', '/SubmissionStatus/'))
+check('submission judged on every test', state['status'] == 'Accepted' and state['score'] == 100)
+status, html, _ = student.request(submission_path)
+check('hidden test data stays hidden after judging', html.count('class="test-result"') == 3 and html.count('Test ẩn') == 2 and '-2\n7' not in html and '-2\r\n7' not in html)
 
 admin = Client()
 status, _, headers = admin.post('/Account/Login', '/Account/Login', {'Email':'admin@codeviet.local','Password':'Admin@123456','ReturnUrl':'https://example.invalid/'})
 check('login avoids external redirects', status == 302 and headers.get('Location','').startswith('/Progress'))
 check('internal fixture denied even to admin', admin.request('/Tests/curriculum-fixture.json')[0] in [302,403,404])
+check('another user cannot read a run', admin.request(run_url)[0] == 404)
 for path in ['/Admin','/Admin/Course/1','/Admin/Course/' + str(java_course_id),'/Admin/Course','/Admin/Chapter/1','/Admin/Chapter','/Admin/Lesson/3','/Admin/Lesson','/Admin/Exercise/2','/Admin/Exercise','/Admin/Tests/2','/Admin/Test?exerciseId=3']:
     status, html, _ = admin.request(path)
     check('admin view '+path, status == 200 and 'Server Error' not in html)

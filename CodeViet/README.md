@@ -6,8 +6,8 @@ Website học C# và Java bằng tiếng Việt dùng **ASP.NET MVC 5, .NET Fram
 
 1. Mở `CodeViet.sln` bằng Visual Studio 2022 có workload **ASP.NET and web development** và .NET Framework 4.8 Developer Pack.
 2. Đảm bảo SQL Server Express đang chạy. Kết nối mặc định trong `Web.config` là `.\SQLEXPRESS`, xác thực Windows, CSDL `CodeVietMvc5`.
-3. Đặt `CodeViet` làm Startup Project, chọn IIS Express rồi nhấn **F5** hoặc **Ctrl+F5**.
-Có thể chạy trực tiếp trong PowerShell bằng `powershell -ExecutionPolicy Bypass -File .\Start-CodeViet.ps1`. Script build project rồi chạy IIS Express trong terminal.
+3. Đặt `CodeViet` làm Startup Project, chọn IIS Express rồi nhấn **F5** hoặc **Ctrl+F5**. Để chạy thử và chấm code, chạy thêm project `CodeViet.Judge` (chuột phải → **Debug → Start New Instance**, hoặc chọn **Multiple startup projects**).
+Có thể chạy trực tiếp trong PowerShell bằng `powershell -ExecutionPolicy Bypass -File .\Start-CodeViet.ps1`. Script build cả solution, mở máy chấm trong cửa sổ riêng rồi chạy IIS Express trong terminal; thoát IIS Express thì máy chấm cũng dừng.
 
 4. Địa chỉ cấu hình: **http://localhost:5085/**.
 
@@ -33,22 +33,39 @@ Các tài khoản này phục vụ demo cục bộ. Đổi thông tin khởi t�
 - Danh sách 49 bài tập, tìm theo tên và lọc theo học phần, chương.
 - Soạn code với số dòng, Tab chèn khoảng trắng, Ctrl+S lưu nháp trên trình duyệt, khôi phục code mẫu.
 - Lưu bài nộp và xem lại code; mỗi học viên chỉ xem lịch sử của chính mình.
+- Chạy thử code với test mẫu và chấm bài nộp với mọi test, kể cả test ẩn, trong sandbox; xem kết quả từng test, điểm và lỗi biên dịch.
+- Tìm học phần, bài học và bài tập từ ô tìm kiếm trên header; gõ có dấu hay không dấu đều được.
 - Quản trị thêm/sửa/ẩn học phần, chương, bài học và bài tập; thêm/sửa test mẫu hoặc test ẩn.
 - Bài tập mới chỉ xuất bản sau khi có test. Test của bài đã có bài nộp được khóa để giữ ổn định.
 - Xuất SQL tạo schema tại `/Admin/Schema` khi đăng nhập quản trị; bản SQL đã xuất nằm trong `Database/`.
 
 ## Phần chạy và chấm code
 
-**Phiên bản này chưa biên dịch hoặc thực thi C# hay Java do người dùng nhập.** Nút chạy thử bị vô hiệu hóa, bài nộp có trạng thái `AwaitingJudge`, điểm là `null`. Website không tạo kết quả chấm giả và không gọi Judge0 hoặc API thực thi bên ngoài.
+Code của học viên được chạy bởi **máy chấm riêng** trong `Judge/` (`CodeViet.Judge.exe`), không chạy trong tiến trình IIS và không gọi Judge0 hay API thực thi bên ngoài.
 
-Bước tiếp theo là bổ sung worker chấm trong môi trường cách ly, giới hạn tài nguyên, lưu `SubmissionResults` và cập nhật `Status`/`Score`. Dùng một worker riêng với sandbox phù hợp; không chạy code không tin cậy trong tiến trình IIS.
+- **Chạy thử** đưa code vào bảng `CodeRuns`. Máy chấm chạy với các test mẫu; trang bài tập tự hiện đầu vào, kết quả đúng và kết quả code in ra. Kết quả chạy thử được giữ một giờ.
+- **Lưu bài nộp** đưa bài vào hàng đợi (`Status = AwaitingJudge`). Máy chấm chạy với mọi test, ghi từng kết quả vào `SubmissionResults`, rồi cập nhật `Status`, `Score` (phần trăm test đạt) và `JudgeMessage` (lỗi biên dịch hoặc lỗi khi chạy test mẫu). Trang bài nộp chỉ hiện đầu vào, đầu ra của test mẫu; test ẩn chỉ hiện kết quả.
+- Các trạng thái nằm trong `Models/JudgeStatus.cs`, dùng chung cho web và máy chấm: `Accepted`, `WrongAnswer`, `TimeLimitExceeded`, `MemoryLimitExceeded`, `OutputLimitExceeded`, `RuntimeError`, `CompilationError`, `SystemError`.
+
+C# được biên dịch bằng Roslyn của Visual Studio 2022 với C# 7.3 cho .NET Framework 4.8; Java bằng `javac` của JDK trong `JAVA_HOME`. Máy chấm dùng `jlink` tạo một runtime Java chỉ gồm `java.base` trong `%LOCALAPPDATA%\CodeViet.Judge`, nên không phải đổi quyền thư mục JDK. Các đường dẫn đổi được trong `Judge/App.config`.
+
+Mỗi lần chạy diễn ra trong một **AppContainer** của Windows và một **Job Object**:
+
+- Không có mạng (kể cả localhost), không đọc hay ghi file ngoài thư mục bài chạy, không ghi registry. Thư mục riêng của container được xóa trước và sau mỗi lần chạy.
+- Chỉ một tiến trình. Giới hạn thời gian theo bài tập (Java thêm 0,5 giây cho JVM), bộ nhớ theo bài tập cộng phần của runtime (.NET 64 MB, JVM 256 MB), output tối đa 64 KB.
+- Chỉ stdin, stdout, stderr được truyền vào; dữ liệu vào ra dùng UTF-8.
+
+Kiểm tra sandbox trên máy bằng `Judge\bin\CodeViet.Judge.exe --selftest`: lệnh chạy 26 chương trình, gồm các chương trình cố kết nối mạng, đọc file cấu hình của máy chấm, ghi file và registry, mở tiến trình, chạy vô hạn hoặc chiếm bộ nhớ.
+
+Giới hạn: máy chấm chỉ chạy trên Windows 10/11 và chỉ nên chạy một máy chấm cùng lúc. AppContainer là lớp cách ly của hệ điều hành, không phải máy ảo; khi phục vụ người dùng thật, nên đặt máy chấm trên một máy hoặc container riêng.
 
 ## Cấu trúc mã nguồn
 
 ```text
 Controllers/    Điều hướng và xử lý yêu cầu MVC
-Models/         9 entity, DbContext, dữ liệu mẫu, nội dung học phần, view model
-Services/       Băm mật khẩu PBKDF2 SHA256 và nâng cấp CSDL khi khởi động
+Models/         10 entity, DbContext, dữ liệu mẫu, nội dung học phần, view model, trạng thái chấm
+Services/       Băm mật khẩu PBKDF2 SHA256, tìm kiếm và nâng cấp CSDL khi khởi động
+Judge/          Máy chấm: hàng đợi, biên dịch, sandbox AppContainer và Job Object
 Views/          Razor view cho từng chức năng
 Content/        CSS và biểu tượng SVG
 Scripts/        JavaScript cho menu, tab, editor, bản nháp
@@ -59,17 +76,17 @@ packages/       Thư viện MVC 5 và Entity Framework
 
 Mọi form thay đổi dữ liệu có anti forgery token. Nội dung bài học và code được xuất bằng Razor encoding; nội dung bài học hiện dùng văn bản thuần trong trường `ContentHtml`. Ngày giờ lưu UTC và hiển thị theo UTC+7. Giao diện được kiểm tra ở 1280px và 390px.
 
-IIS chặn truy cập HTTP vào `Tests/`, `Database/`, `packages/` và `docs/` để các fixture kiểm thử và dữ liệu nội bộ không trở thành tệp tải công khai.
+IIS chặn truy cập HTTP vào `Tests/`, `Database/`, `packages/`, `docs/` và `Judge/` để các fixture kiểm thử và dữ liệu nội bộ không trở thành tệp tải công khai.
 
 ## Kiểm thử
 
-Khi ứng dụng đang chạy, dùng Python 3:
+Khi ứng dụng và máy chấm đang chạy, dùng Python 3:
 
 ```powershell
 python Tests/smoke.py
 ```
 
-Script kiểm tra các trang, đăng ký, đăng nhập, chặn quyền quản trị của học viên, chống CSRF, lưu tiến độ, lưu code có ký tự HTML, quyền sở hữu bài nộp và các view quản trị. Nó tạo tài khoản kiểm thử có tiền tố `qa-`; bản ghi của lần kiểm thử có thể được dọn bằng script `Tests/cleanup-smoke.ps1` với nonce được in cuối kết quả. Bản kiểm tra đã chạy được lưu trong `Tests/last-run.json`.
+Script kiểm tra các trang, đăng ký, đăng nhập, chặn quyền quản trị của học viên, chống CSRF, lưu tiến độ, lưu code có ký tự HTML, quyền sở hữu bài nộp, tìm kiếm, chạy thử và chấm code (gồm cả việc sandbox chặn mạng, file, tiến trình và vòng lặp vô hạn) và các view quản trị. Nó tạo tài khoản kiểm thử có tiền tố `qa-`; bản ghi của lần kiểm thử có thể được dọn bằng script `Tests/cleanup-smoke.ps1` với nonce được in cuối kết quả. Bản kiểm tra đã chạy được lưu trong `Tests/last-run.json`.
 
 Script cũng kiểm tra danh mục học phần, bộ lọc bài tập, điều hướng không vượt sang học phần khác và tiến độ từng học phần độc lập. Có thể kiểm tra các ví dụ của 18 bài C# mở rộng và 16 bài Java bằng:
 

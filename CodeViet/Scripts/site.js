@@ -42,6 +42,53 @@
             catch { notify('Chọn đoạn code và nhấn Ctrl+C để sao chép.'); }
         });
     });
+    // Colors C# and Java code without a parser: a name's kind comes from its neighbours and the types
+    // declared in the same block, so in Console.WriteLine(...) Console is a type and WriteLine a method.
+    const keywords = {
+        'C#': new Set('abstract as async await base bool break byte case catch char checked class const continue decimal default delegate do double dynamic else enum event explicit extern finally fixed float for foreach get goto if implicit in int interface internal is lock long nameof namespace new object operator out override params private protected public readonly ref return sbyte sealed set short sizeof stackalloc static string struct switch this throw try typeof uint ulong unchecked unsafe ushort using var virtual void volatile when where while yield'.split(' ')),
+        Java: new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try var void volatile while'.split(' '))
+    };
+    const lexer = /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|(?<string>"""[\s\S]*?(?:"""|$)|(?:\$@|@\$|@)"(?:[^"]|"")*"?|\$?"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|(?<keyword>@[\p{L}_][\p{L}\p{N}_]*)|(?<number>\b(?:0[xX][\dA-Fa-f_]+|0[bB][01_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)[uUlLfFdDmM]*)|(?<word>[\p{L}_][\p{L}\p{N}_]*)/gu;
+    function wordKind(code, start, word, words, declared) {
+        if (word === 'true' || word === 'false' || word === 'null') return 'number';
+        if (words.has(word)) return 'keyword';
+        const lineStart = code.lastIndexOf('\n', start - 1) + 1, lineEnd = code.indexOf('\n', start);
+        if (/^\s*(?:using|import|package|namespace)\s+(?:static\s+)?[\p{L}\p{N}_.*\s=]+;?\s*$/u.test(code.slice(lineStart, lineEnd < 0 ? code.length : lineEnd))) return null;
+        const before = code.slice(Math.max(lineStart, start - 200), start);
+        const after = code.slice(start + word.length, start + word.length + 200);
+        const next = after.trimStart().charAt(0);
+        if (before.trimEnd().endsWith('.')) return next === '(' ? 'function' : null;
+        if (declared.has(word) || /(?:\b(?:new|is|as|instanceof)\s+|\b(?:catch|typeof|sizeof|default)\s*\(\s*)$/.test(before) || /\b(?:class|struct|interface|enum|extends|implements|throws)\b[^{};()=]*$/.test(before)) return 'type';
+        if (next === '(') return 'function';
+        if (!/^\p{Lu}/u.test(word)) return null;
+        const generic = /^<[\p{L}\p{N}_\s,.?\[\]<>]*>/u.exec(after);
+        if (generic) return after.slice(generic[0].length).trimStart().startsWith('(') ? 'function' : 'type';
+        if (/^(?:\.|\[[\s,]*\])/.test(after) || before.endsWith('<') || /^\s*[>,]/.test(after) && /<[^<>;(){}=]*$/.test(before)) return 'type';
+        const nextWord = /^\s+([\p{L}_][\p{L}\p{N}_]*)/u.exec(after);
+        return nextWord && !words.has(nextWord[1]) ? 'type' : null;
+    }
+    function highlight(block, words) {
+        const code = block.textContent;
+        const declared = new Set(Array.from(code.matchAll(/\b(?:class|struct|interface|enum)\s+([\p{L}_][\p{L}\p{N}_]*)/gu), match => match[1]));
+        const tokens = document.createDocumentFragment();
+        let plain = 0;
+        for (const match of code.matchAll(lexer)) {
+            const kind = match.groups.word ? wordKind(code, match.index, match[0], words, declared) : Object.keys(match.groups).find(name => match.groups[name] !== undefined);
+            if (!kind) continue;
+            if (match.index > plain) tokens.append(code.slice(plain, match.index));
+            const span = document.createElement('span');
+            span.className = 'tok-' + kind;
+            span.textContent = match[0];
+            tokens.append(span);
+            plain = match.index + match[0].length;
+        }
+        if (plain < code.length) tokens.append(code.slice(plain));
+        block.replaceChildren(tokens);
+    }
+    document.querySelectorAll('.code-panel pre > code').forEach(block => {
+        const owner = block.closest('[data-language]');
+        if (owner && keywords[owner.dataset.language]) highlight(block, keywords[owner.dataset.language]);
+    });
     const tabs = Array.from(document.querySelectorAll('[data-tab]'));
     function openTab(button) {
         tabs.forEach(tab => tab.setAttribute('aria-selected', String(tab === button)));

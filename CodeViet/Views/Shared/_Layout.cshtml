@@ -1,4 +1,6 @@
-﻿@{ var current = ViewContext.RouteData.Values["controller"].ToString(); }
+﻿@{
+    var current = ViewContext.RouteData.Values["controller"].ToString();
+}
 <!doctype html>
 <html lang="vi">
 <head>
@@ -7,7 +9,7 @@
     <title>@ViewBag.Title · CodeViet</title>
     <meta name="description" content="Học lập trình C# và Java bằng tiếng Việt. Đọc bài học, luyện tập theo từng ngôn ngữ và lưu tiến độ trên CodeViet." />
     <link rel="icon" type="image/svg+xml" href="@Url.Content("~/Content/favicon.svg")" />
-    <link rel="stylesheet" href="@(Url.Content("~/Content/site.css") + "?v=20261031.1")" />
+    <link rel="stylesheet" href="@(Url.Content("~/Content/site.css") + "?v=20261031.2")" />
 </head>
 <body>
 <a class="skip-link" href="#main">Đến nội dung chính</a>
@@ -18,23 +20,49 @@
         <a class="@(current == "Learn" || current == "Courses" ? "active" : "")" href="@Url.Content("~/hoc-phan")">Học phần</a>
         <a class="@(current == "Exercises" ? "active" : "")" href="@Url.Action("Index", "Exercises", new { id = "" })">Luyện tập</a>
         <a class="@(current == "Progress" ? "active" : "")" href="@Url.Action("Index", "Progress", new { id = "" })">Tiến độ của tôi</a>
-        @if (User.IsInRole("Admin")) { <a class="@(current == "Admin" ? "active" : "")" href="@Url.Action("Index", "Admin", new { id = "" })">Quản trị</a> }
-        <form class="header-search" action="@Url.Content("~/tim-kiem")" method="get" role="search"><input type="search" name="q" placeholder="Tìm bài học, bài tập" aria-label="Tìm bài học, bài tập" maxlength="100" /><button type="submit" aria-label="Tìm kiếm"><span aria-hidden="true">⌕</span></button></form>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="@(current == "Admin" ? "active" : "")" href="@Url.Action("Index", "Admin", new { id = "" })">Quản trị</a>
+        }
+        <form class="header-search" action="@Url.Content("~/tim-kiem")" method="get" role="search">
+            <input type="search" name="q" placeholder="Tìm bài học, bài tập" aria-label="Tìm bài học, bài tập" maxlength="100" />
+            <button type="submit" aria-label="Tìm kiếm"><span aria-hidden="true">⌕</span></button>
+        </form>
     </nav>
     <div class="header-actions">
-    @if (Request.IsAuthenticated)
-    {
-        <a class="account-chip" aria-label="Tài khoản của bạn" href="@Url.Action("Index", "Progress", new { id = "" })"><span class="avatar" aria-hidden="true">@User.Identity.Name.Substring(0,1).ToUpper()</span><span>Tài khoản</span></a>
-        using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "logout-form" })) { @Html.AntiForgeryToken()<button type="submit" class="text-button">Đăng xuất</button> }
-    }
-    else
-    { <a class="login-link" href="@Url.Action("Login", "Account")">Đăng nhập</a><a class="button button-small" href="@Url.Action("Register", "Account")">Bắt đầu học <span aria-hidden="true">↗</span></a> }
+        @if (Request.IsAuthenticated)
+        {
+            <a class="account-chip" aria-label="Tài khoản của bạn" href="@Url.Action("Index", "Progress", new { id = "" })">
+                <span class="avatar" aria-hidden="true">@User.Identity.Name.Substring(0, 1).ToUpper()</span>
+                <span>Tài khoản</span>
+            </a>
+            using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "logout-form" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="text-button">Đăng xuất</button>
+            }
+        }
+        else
+        {
+            <a class="login-link" href="@Url.Action("Login", "Account")">Đăng nhập</a>
+            <a class="button button-small" href="@Url.Action("Register", "Account")">Bắt đầu học <span aria-hidden="true">↗</span></a>
+        }
     </div>
 </header>
-@if (TempData["Success"] != null) { <div class="notice success" role="status">@TempData["Success"]<button type="button" data-dismiss aria-label="Đóng thông báo">×</button></div> }
-@if (TempData["Error"] != null) { <div class="notice error" role="alert">@TempData["Error"]<button type="button" data-dismiss aria-label="Đóng thông báo">×</button></div> }
+@if (TempData["Success"] != null)
+{
+    <div class="notice success" role="status">@TempData["Success"]<button type="button" data-dismiss aria-label="Đóng thông báo">×</button></div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="notice error" role="alert">@TempData["Error"]<button type="button" data-dismiss aria-label="Đóng thông báo">×</button></div>
+}
 <main id="main">@RenderBody()</main>
-<footer class="site-footer"><a class="brand" href="@Url.Action("Index", "Home", new { id = "" })">Code<span>Viet</span><span class="brand-dot"></span></a><p>Lập trình C# và Java bằng tiếng Việt.</p><span>Học từng bài. Thực hành từng bước.</span></footer>
+<footer class="site-footer">
+    <a class="brand" href="@Url.Action("Index", "Home", new { id = "" })">Code<span>Viet</span><span class="brand-dot"></span></a>
+    <p>Lập trình C# và Java bằng tiếng Việt.</p>
+    <span>Học từng bài. Thực hành từng bước.</span>
+</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="@(Url.Content("~/Scripts/site.js") + "?v=20261031.1")" defer></script>
 @RenderSection("scripts", required: false)

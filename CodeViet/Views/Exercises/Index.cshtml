@@ -1,13 +1,66 @@
 ﻿@model List<Exercise>
-@{ ViewBag.Title = "Bài tập C# và Java"; var chapters = (List<Chapter>)ViewBag.Chapters; var courses = (List<Course>)ViewBag.Courses; }
-<section class="page-width catalog-page"><div class="eyebrow">HỌC BẰNG CÁCH LÀM</div><div class="page-heading"><div><h1>Bài tập C# và Java</h1><p>Chọn học phần, tìm một bài toán và tự viết lời giải của bạn.</p></div><span class="count-pill">@Model.Count bài tập</span></div>
-@using (Html.BeginForm("Index", "Exercises", FormMethod.Get, new { @class = "filter-form course-filter-form" }))
-{
-    <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="@ViewBag.Query" placeholder="Tìm bài tập..." aria-label="Tìm bài tập theo tên" /></label>
-    <label><span class="sr-only">Học phần</span><select name="course" aria-label="Học phần"><option value="">Tất cả học phần</option>@foreach (var course in courses) { <option value="@course.CourseId" selected="@(ViewBag.SelectedCourse != null && (int)ViewBag.SelectedCourse == course.CourseId ? "selected" : null)">@course.Language · @course.Title</option> }</select></label>
-    <label><span class="sr-only">Chương học</span><select name="chapter" aria-label="Chương học"><option value="">Tất cả chương</option>@foreach (var chapter in chapters) { <option value="@chapter.ChapterId" selected="@(ViewBag.SelectedChapter != null && (int)ViewBag.SelectedChapter == chapter.ChapterId ? "selected" : null)">@chapter.Title</option> }</select></label>
-    <button type="submit" class="button">Tìm kiếm</button>
+@{
+    ViewBag.Title = "Bài tập C# và Java";
+    var chapters = (List<Chapter>)ViewBag.Chapters;
+    var courses = (List<Course>)ViewBag.Courses;
 }
-<div class="exercise-list">@foreach (var exercise in Model) { <a class="exercise-card" data-language="@exercise.Lesson.Chapter.Course.Language" data-exercise-id="@exercise.ExerciseId" data-course-id="@exercise.Lesson.Chapter.CourseId" href="@Url.Action("Details", "Exercises", new { id = exercise.ExerciseId })"><span class="exercise-number">@exercise.ExerciseId.ToString("00")</span><div><span class="small muted"><span class="exercise-language">@exercise.Lesson.Chapter.Course.Language</span> · @exercise.Lesson.Chapter.Course.Title · @exercise.Lesson.Chapter.Title</span><h2>@exercise.Title</h2><p>@exercise.Lesson.Title</p></div><span class="difficulty">@exercise.Lesson.Chapter.Course.Level</span><span class="exercise-arrow" aria-hidden="true">↗</span></a> }</div>
-@if (Model.Count == 0) { <div class="empty-state"><span class="empty-symbol">{ }</span><h2>Chưa tìm thấy bài tập.</h2><p>Thử từ khóa khác hoặc chọn tất cả học phần và chương.</p><a class="button button-outline" href="@Url.Action("Index", "Exercises", new { id = "" })">Xem tất cả</a></div> }
+<section class="page-width catalog-page">
+    <div class="eyebrow">HỌC BẰNG CÁCH LÀM</div>
+    <div class="page-heading">
+        <div>
+            <h1>Bài tập C# và Java</h1>
+            <p>Chọn học phần, tìm một bài toán và tự viết lời giải của bạn.</p>
+        </div>
+        <span class="count-pill">@Model.Count bài tập</span>
+    </div>
+    @using (Html.BeginForm("Index", "Exercises", FormMethod.Get, new { @class = "filter-form course-filter-form" }))
+    {
+        <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="@ViewBag.Query" placeholder="Tìm bài tập..." aria-label="Tìm bài tập theo tên" /></label>
+        <label>
+            <span class="sr-only">Học phần</span>
+            <select name="course" aria-label="Học phần">
+                <option value="">Tất cả học phần</option>
+                @foreach (var course in courses)
+                {
+                    <option value="@course.CourseId" selected="@(ViewBag.SelectedCourse != null && (int)ViewBag.SelectedCourse == course.CourseId ? "selected" : null)">@course.Language · @course.Title</option>
+                }
+            </select>
+        </label>
+        <label>
+            <span class="sr-only">Chương học</span>
+            <select name="chapter" aria-label="Chương học">
+                <option value="">Tất cả chương</option>
+                @foreach (var chapter in chapters)
+                {
+                    <option value="@chapter.ChapterId" selected="@(ViewBag.SelectedChapter != null && (int)ViewBag.SelectedChapter == chapter.ChapterId ? "selected" : null)">@chapter.Title</option>
+                }
+            </select>
+        </label>
+        <button type="submit" class="button">Tìm kiếm</button>
+    }
+    <div class="exercise-list">
+        @foreach (var exercise in Model)
+        {
+            var course = exercise.Lesson.Chapter.Course;
+            <a class="exercise-card" data-language="@course.Language" data-exercise-id="@exercise.ExerciseId" data-course-id="@exercise.Lesson.Chapter.CourseId" href="@Url.Action("Details", "Exercises", new { id = exercise.ExerciseId })">
+                <span class="exercise-number">@exercise.ExerciseId.ToString("00")</span>
+                <div>
+                    <span class="small muted"><span class="exercise-language">@course.Language</span> · @course.Title · @exercise.Lesson.Chapter.Title</span>
+                    <h2>@exercise.Title</h2>
+                    <p>@exercise.Lesson.Title</p>
+                </div>
+                <span class="difficulty">@course.Level</span>
+                <span class="exercise-arrow" aria-hidden="true">↗</span>
+            </a>
+        }
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <span class="empty-symbol">{ }</span>
+            <h2>Chưa tìm thấy bài tập.</h2>
+            <p>Thử từ khóa khác hoặc chọn tất cả học phần và chương.</p>
+            <a class="button button-outline" href="@Url.Action("Index", "Exercises", new { id = "" })">Xem tất cả</a>
+        </div>
+    }
 </section>

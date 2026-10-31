@@ -1,31 +1,71 @@
 @model SearchPage
-@{ ViewBag.Title = Model.Query.Length == 0 ? "Tìm kiếm" : "Tìm kiếm: " + Model.Query; }
+@{
+    ViewBag.Title = Model.Query.Length == 0 ? "Tìm kiếm" : "Tìm kiếm: " + Model.Query;
+    // Groups with a title match come first, so "tinh tong hai so" opens on that exercise.
+    var groups = new[]
+    {
+        new { Heading = "Học phần", Path = "~/hoc-phan/", Hits = Model.Courses },
+        new { Heading = "Bài học", Path = "~/hoc/", Hits = Model.Lessons },
+        new { Heading = "Bài tập", Path = "~/bai-tap/", Hits = Model.Exercises },
+    }.OrderBy(x => x.Hits.Any(hit => hit.InTitle) ? 0 : 1);
+}
+@* Written on one line on purpose: Razor would otherwise add spaces around each <mark>. *@
 @helper Marked(List<TextPart> parts) {foreach (var part in parts) {if (part.IsMatch) {<mark>@part.Text</mark>} else {@part.Text}}}
 <section class="page-width search-page">
-    <div class="page-heading"><div><h1>Tìm kiếm</h1><p>Tìm trong học phần, bài học và bài tập. Gõ có dấu hay không dấu đều được.</p></div></div>
-    <form class="filter-form" action="@Url.Content("~/tim-kiem")" method="get" role="search"><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="@Model.Query" placeholder="Ví dụ: vòng lặp, mảng, kế thừa" aria-label="Từ khóa tìm kiếm" maxlength="100" autofocus="@(Model.Query.Length == 0 ? "autofocus" : null)" /></label><button class="button" type="submit">Tìm kiếm</button></form>
+    <div class="page-heading">
+        <div>
+            <h1>Tìm kiếm</h1>
+            <p>Tìm trong học phần, bài học và bài tập. Gõ có dấu hay không dấu đều được.</p>
+        </div>
+    </div>
+    <form class="filter-form" action="@Url.Content("~/tim-kiem")" method="get" role="search">
+        <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="@Model.Query" placeholder="Ví dụ: vòng lặp, mảng, kế thừa" aria-label="Từ khóa tìm kiếm" maxlength="100" autofocus="@(Model.Query.Length == 0 ? "autofocus" : null)" /></label>
+        <button class="button" type="submit">Tìm kiếm</button>
+    </form>
     @if (!Model.Searched)
     {
         <p class="search-summary">@(Model.Query.Length == 0 ? "Nhập từ khóa để bắt đầu." : "Nhập ít nhất 2 ký tự.") Có thể gõ không dấu, ví dụ “vong lap”.</p>
     }
     else if (Model.Total == 0)
     {
-        <div class="empty-card"><h2>Không tìm thấy kết quả cho “@Model.Query”.</h2><p>Thử một từ khóa ngắn hơn, hoặc chọn từ danh sách học phần.</p><a class="button" href="@Url.Content("~/hoc-phan")">Xem học phần</a></div>
+        <div class="empty-card">
+            <h2>Không tìm thấy kết quả cho “@Model.Query”.</h2>
+            <p>Thử một từ khóa ngắn hơn, hoặc chọn từ danh sách học phần.</p>
+            <a class="button" href="@Url.Content("~/hoc-phan")">Xem học phần</a>
+        </div>
     }
     else
     {
         <p class="search-summary">Tìm thấy <strong>@Model.Total</strong> kết quả cho “@Model.Query”.</p>
-        @* Groups with a title match come first, so "tinh tong hai so" opens on that exercise. *@
-        foreach (var group in new[] { new { Heading = "Học phần", Path = "~/hoc-phan/", Hits = Model.Courses }, new { Heading = "Bài học", Path = "~/hoc/", Hits = Model.Lessons }, new { Heading = "Bài tập", Path = "~/bai-tap/", Hits = Model.Exercises } }.OrderBy(x => x.Hits.Any(hit => hit.InTitle) ? 0 : 1))
+        foreach (var group in groups)
         {
-            if (group.Hits.Count == 0) { continue; }
-            <section class="search-group"><div class="section-title-row"><h2>@group.Heading</h2><span class="small muted">@group.Hits.Count kết quả</span></div>
-            <div class="search-hits">
-            @foreach (var hit in group.Hits)
+            if (group.Hits.Count == 0)
             {
-                <a class="search-hit" data-language="@hit.Language" href="@Url.Content(group.Path + hit.Id)"><span class="language-badge">@hit.Language</span><div><h3>@Marked(hit.Title)</h3><p class="search-context">@hit.Context</p>@if (hit.Snippet.Count > 0) { <p class="search-snippet">@Marked(hit.Snippet)</p> }</div><span class="search-hit-arrow" aria-hidden="true">→</span></a>
+                continue;
             }
-            </div></section>
+            <section class="search-group">
+                <div class="section-title-row">
+                    <h2>@group.Heading</h2>
+                    <span class="small muted">@group.Hits.Count kết quả</span>
+                </div>
+                <div class="search-hits">
+                    @foreach (var hit in group.Hits)
+                    {
+                        <a class="search-hit" data-language="@hit.Language" href="@Url.Content(group.Path + hit.Id)">
+                            <span class="language-badge">@hit.Language</span>
+                            <div>
+                                <h3>@Marked(hit.Title)</h3>
+                                <p class="search-context">@hit.Context</p>
+                                @if (hit.Snippet.Count > 0)
+                                {
+                                    <p class="search-snippet">@Marked(hit.Snippet)</p>
+                                }
+                            </div>
+                            <span class="search-hit-arrow" aria-hidden="true">→</span>
+                        </a>
+                    }
+                </div>
+            </section>
         }
     }
 </section>

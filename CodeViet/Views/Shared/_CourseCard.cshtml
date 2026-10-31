@@ -1,13 +1,33 @@
 ﻿@model CourseSummary
-@{ var percent = Model.LessonCount == 0 ? 0 : Model.CompletedLessons * 100 / Model.LessonCount; }
+@{
+    var percent = Model.LessonCount == 0 ? 0 : Model.CompletedLessons * 100 / Model.LessonCount;
+}
 <a class="course-card course-card-@Model.Course.SortOrder" data-language="@Model.Course.Language" data-course-id="@Model.Course.CourseId" data-completed="@Model.CompletedLessons" data-total="@Model.LessonCount" href="@Url.Action("Details", "Courses", new { id = Model.Course.CourseId })">
-    <div class="course-card-top"><span class="course-step">@(Model.Course.Language == "Java" ? "J" : Model.Course.SortOrder.ToString("00"))</span><span class="language-badge">@Model.Course.Language</span><span class="pill">@Model.Course.Level</span><span class="course-card-arrow" aria-hidden="true">↗</span></div>
+    <div class="course-card-top">
+        <span class="course-step">@(Model.Course.Language == "Java" ? "J" : Model.Course.SortOrder.ToString("00"))</span>
+        <span class="language-badge">@Model.Course.Language</span>
+        <span class="pill">@Model.Course.Level</span>
+        <span class="course-card-arrow" aria-hidden="true">↗</span>
+    </div>
     <h3>@Model.Course.Title</h3>
     <p class="course-card-description">@Model.Course.Description</p>
-    <div class="course-card-facts"><span>@Model.Chapters.Count chương</span><span>@Model.LessonCount bài học</span><span>@Model.ExerciseCount bài tập</span></div>
+    <div class="course-card-facts">
+        <span>@Model.Chapters.Count chương</span>
+        <span>@Model.LessonCount bài học</span>
+        <span>@Model.ExerciseCount bài tập</span>
+    </div>
     @if (Request.IsAuthenticated)
     {
-        <div class="course-card-progress"><div><span>Đã học @Model.CompletedLessons / @Model.LessonCount bài</span><strong>@percent%</strong></div><div class="progress-track"><span style="width:@percent%"></span></div></div>
+        <div class="course-card-progress">
+            <div>
+                <span>Đã học @Model.CompletedLessons / @Model.LessonCount bài</span>
+                <strong>@percent%</strong>
+            </div>
+            <div class="progress-track"><span style="width:@percent%"></span></div>
+        </div>
     }
-    <div class="course-card-bottom"><span>Xem học phần</span><span aria-hidden="true">→</span></div>
+    <div class="course-card-bottom">
+        <span>Xem học phần</span>
+        <span aria-hidden="true">→</span>
+    </div>
 </a>

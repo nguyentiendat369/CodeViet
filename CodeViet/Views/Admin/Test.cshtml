@@ -1,3 +1,36 @@
 ﻿@model TestEditModel
-@{ViewBag.Title=Model.TestCaseId==0?"Thêm bộ kiểm thử":"Sửa bộ kiểm thử";}
-<section class="edit-page page-width"><div class="breadcrumbs"><a href="@Url.Action("Tests",new{id=Model.ExerciseId})">Bộ kiểm thử</a><span>/</span><span>@ViewBag.Title</span></div><h1>@ViewBag.Title</h1>@using(Html.BeginForm("Test","Admin",FormMethod.Post,new{@class="content-form"})){@Html.AntiForgeryToken() @Html.HiddenFor(x=>x.TestCaseId) @Html.HiddenFor(x=>x.ExerciseId) @Html.ValidationSummary(false,"",new{@class="validation-summary"})<div class="form-columns"><div><label for="InputData">Dữ liệu đầu vào</label>@Html.TextAreaFor(x=>x.InputData,new{rows="8",maxlength="4000",@class="mono-input"})</div><div><label for="ExpectedOutput">Kết quả mong đợi</label>@Html.TextAreaFor(x=>x.ExpectedOutput,new{rows="8",maxlength="4000",@class="mono-input"})</div></div><label for="SortOrder">Thứ tự test</label>@Html.TextBoxFor(x=>x.SortOrder,new{type="number",min="1",max="1000",required="required"})<label class="checkbox-label">@Html.CheckBoxFor(x=>x.IsSample)<span>Hiển thị cho học viên dưới dạng dữ liệu mẫu</span></label><div class="form-actions"><button class="button" type="submit">Lưu bộ kiểm thử</button><a class="button button-outline" href="@Url.Action("Tests",new{id=Model.ExerciseId})">Quay lại</a></div>}</section>
+@{
+    ViewBag.Title = Model.TestCaseId == 0 ? "Thêm bộ kiểm thử" : "Sửa bộ kiểm thử";
+}
+<section class="edit-page page-width">
+    <div class="breadcrumbs">
+        <a href="@Url.Action("Tests", new { id = Model.ExerciseId })">Bộ kiểm thử</a>
+        <span>/</span>
+        <span>@ViewBag.Title</span>
+    </div>
+    <h1>@ViewBag.Title</h1>
+    @using (Html.BeginForm("Test", "Admin", FormMethod.Post, new { @class = "content-form" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(x => x.TestCaseId)
+        @Html.HiddenFor(x => x.ExerciseId)
+        @Html.ValidationSummary(false, "", new { @class = "validation-summary" })
+        <div class="form-columns">
+            <div>
+                <label for="InputData">Dữ liệu đầu vào</label>
+                @Html.TextAreaFor(x => x.InputData, new { rows = "8", maxlength = "4000", @class = "mono-input" })
+            </div>
+            <div>
+                <label for="ExpectedOutput">Kết quả mong đợi</label>
+                @Html.TextAreaFor(x => x.ExpectedOutput, new { rows = "8", maxlength = "4000", @class = "mono-input" })
+            </div>
+        </div>
+        <label for="SortOrder">Thứ tự test</label>
+        @Html.TextBoxFor(x => x.SortOrder, new { type = "number", min = "1", max = "1000", required = "required" })
+        <label class="checkbox-label">@Html.CheckBoxFor(x => x.IsSample)<span>Hiển thị cho học viên dưới dạng dữ liệu mẫu</span></label>
+        <div class="form-actions">
+            <button class="button" type="submit">Lưu bộ kiểm thử</button>
+            <a class="button button-outline" href="@Url.Action("Tests", new { id = Model.ExerciseId })">Quay lại</a>
+        </div>
+    }
+</section>

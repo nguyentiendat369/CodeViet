@@ -1,25 +1,113 @@
 ﻿@model CoursePage
-@{ ViewBag.Title = Model.Course.Title; var completed = Model.Lessons.Count(x => Model.Completed.Contains(x.LessonId)); var percent = Model.Lessons.Count == 0 ? 0 : completed * 100 / Model.Lessons.Count; var next = Model.Lessons.FirstOrDefault(x => !Model.Completed.Contains(x.LessonId)) ?? Model.Lessons.FirstOrDefault(); }
+@{
+    ViewBag.Title = Model.Course.Title;
+    var completed = Model.Lessons.Count(x => Model.Completed.Contains(x.LessonId));
+    var percent = Model.Lessons.Count == 0 ? 0 : completed * 100 / Model.Lessons.Count;
+    var next = Model.Lessons.FirstOrDefault(x => !Model.Completed.Contains(x.LessonId)) ?? Model.Lessons.FirstOrDefault();
+}
 <section class="page-width course-detail-page" data-course-id="@Model.Course.CourseId" data-language="@Model.Course.Language">
-    <div class="breadcrumbs"><a href="@Url.Content("~/hoc-phan")">Học phần</a><span>/</span><a href="@(Url.Content("~/hoc-phan") + "?language=" + Url.Encode(Model.Course.Language))">@Model.Course.Language</a></div>
+    <div class="breadcrumbs">
+        <a href="@Url.Content("~/hoc-phan")">Học phần</a>
+        <span>/</span>
+        <a href="@(Url.Content("~/hoc-phan") + "?language=" + Url.Encode(Model.Course.Language))">@Model.Course.Language</a>
+    </div>
     <div class="course-overview">
-        <div class="course-overview-copy"><h1>@Model.Course.Title</h1><p>@Model.Course.Description</p><div class="course-overview-tags"><span class="language-badge">@Model.Course.Language</span><span class="pill">@Model.Course.Level</span><span>@Model.Chapters.Count chương</span><span>@Model.Lessons.Count bài học</span><span>@Model.ExerciseCount bài tập</span></div>
-        @if (next != null) { <div class="course-overview-actions"><a class="button button-large" href="@Url.Action("Lesson", "Learn", new { id = next.LessonId })">@(completed > 0 && completed < Model.Lessons.Count ? "Tiếp tục học" : "Bắt đầu học") <span aria-hidden="true">→</span></a><a class="link-arrow" href="@Url.Action("Index", "Exercises", new { course = Model.Course.CourseId, id = "" })">Bài tập học phần ↗</a></div> }
+        <div class="course-overview-copy">
+            <h1>@Model.Course.Title</h1>
+            <p>@Model.Course.Description</p>
+            <div class="course-overview-tags">
+                <span class="language-badge">@Model.Course.Language</span>
+                <span class="pill">@Model.Course.Level</span>
+                <span>@Model.Chapters.Count chương</span>
+                <span>@Model.Lessons.Count bài học</span>
+                <span>@Model.ExerciseCount bài tập</span>
+            </div>
+            @if (next != null)
+            {
+                <div class="course-overview-actions">
+                    <a class="button button-large" href="@Url.Action("Lesson", "Learn", new { id = next.LessonId })">@(completed > 0 && completed < Model.Lessons.Count ? "Tiếp tục học" : "Bắt đầu học") <span aria-hidden="true">→</span></a>
+                    <a class="link-arrow" href="@Url.Action("Index", "Exercises", new { course = Model.Course.CourseId, id = "" })">Bài tập học phần ↗</a>
+                </div>
+            }
         </div>
-        <aside class="course-readiness"><div class="eyebrow">TRƯỚC KHI BẮT ĐẦU</div><h2>Bạn cần biết gì?</h2><p class="pre-line">@Model.Course.Prerequisites</p>@if (Request.IsAuthenticated) { <div class="course-readiness-progress"><div><span>Tiến độ của bạn</span><strong>@completed / @Model.Lessons.Count bài</strong></div><div class="progress-track"><span style="width:@percent%"></span></div></div> } else { <a href="@Url.Action("Login", "Account", new { returnUrl = Request.RawUrl })">Đăng nhập để lưu tiến độ →</a> }</aside>
+        <aside class="course-readiness">
+            <div class="eyebrow">TRƯỚC KHI BẮT ĐẦU</div>
+            <h2>Bạn cần biết gì?</h2>
+            <p class="pre-line">@Model.Course.Prerequisites</p>
+            @if (Request.IsAuthenticated)
+            {
+                <div class="course-readiness-progress">
+                    <div>
+                        <span>Tiến độ của bạn</span>
+                        <strong>@completed / @Model.Lessons.Count bài</strong>
+                    </div>
+                    <div class="progress-track"><span style="width:@percent%"></span></div>
+                </div>
+            }
+            else
+            {
+                <a href="@Url.Action("Login", "Account", new { returnUrl = Request.RawUrl })">Đăng nhập để lưu tiến độ →</a>
+            }
+        </aside>
     </div>
     <div class="course-detail-grid">
-        <div class="course-syllabus"><div class="section-title-row"><h2>Nội dung học phần</h2><span class="small muted">@Model.Lessons.Count bài học</span></div>
-        @foreach (var chapter in Model.Chapters)
-        {
-            var lessons = Model.Lessons.Where(x => x.ChapterId == chapter.ChapterId).OrderBy(x => x.SortOrder).ToList();
-            <section class="syllabus-chapter"><div class="syllabus-chapter-heading"><span>@chapter.SortOrder.ToString("00")</span><h3>@chapter.Title</h3><small>@lessons.Count bài</small></div>
-            @foreach (var lesson in lessons) { <a class="syllabus-lesson" data-lesson-id="@lesson.LessonId" href="@Url.Action("Lesson", "Learn", new { id = lesson.LessonId })"><span class="lesson-dot @(Model.Completed.Contains(lesson.LessonId) ? "completed" : "")" aria-label="@(Model.Completed.Contains(lesson.LessonId) ? "Đã hoàn thành" : "Chưa hoàn thành")">@(Model.Completed.Contains(lesson.LessonId) ? "✓" : "")</span><span>@lesson.Title</span><span class="syllabus-link-arrow" aria-hidden="true">→</span></a> }
-            @if (lessons.Count == 0) { <p class="syllabus-empty">Bài học đang được chuẩn bị.</p> }
-            </section>
-        }
-        @if (Model.Chapters.Count == 0) { <div class="empty-card"><h3>Nội dung đang được chuẩn bị.</h3><p>Hãy khám phá các học phần khác trong lúc chờ.</p></div> }
+        <div class="course-syllabus">
+            <div class="section-title-row">
+                <h2>Nội dung học phần</h2>
+                <span class="small muted">@Model.Lessons.Count bài học</span>
+            </div>
+            @foreach (var chapter in Model.Chapters)
+            {
+                var lessons = Model.Lessons.Where(x => x.ChapterId == chapter.ChapterId).OrderBy(x => x.SortOrder).ToList();
+                <section class="syllabus-chapter">
+                    <div class="syllabus-chapter-heading">
+                        <span>@chapter.SortOrder.ToString("00")</span>
+                        <h3>@chapter.Title</h3>
+                        <small>@lessons.Count bài</small>
+                    </div>
+                    @foreach (var lesson in lessons)
+                    {
+                        var done = Model.Completed.Contains(lesson.LessonId);
+                        <a class="syllabus-lesson" data-lesson-id="@lesson.LessonId" href="@Url.Action("Lesson", "Learn", new { id = lesson.LessonId })">
+                            <span class="lesson-dot @(done ? "completed" : "")" aria-label="@(done ? "Đã hoàn thành" : "Chưa hoàn thành")">@(done ? "✓" : "")</span>
+                            <span>@lesson.Title</span>
+                            <span class="syllabus-link-arrow" aria-hidden="true">→</span>
+                        </a>
+                    }
+                    @if (lessons.Count == 0)
+                    {
+                        <p class="syllabus-empty">Bài học đang được chuẩn bị.</p>
+                    }
+                </section>
+            }
+            @if (Model.Chapters.Count == 0)
+            {
+                <div class="empty-card">
+                    <h3>Nội dung đang được chuẩn bị.</h3>
+                    <p>Hãy khám phá các học phần khác trong lúc chờ.</p>
+                </div>
+            }
         </div>
-        <aside class="reference-card"><span class="reference-symbol @(Model.Course.Language == "Java" ? "java-symbol" : "")" aria-hidden="true">@Model.Course.Language</span><div class="eyebrow">GIÁO TRÌNH THAM KHẢO</div><h2>@Model.Course.ReferenceTitle</h2>@if (!String.IsNullOrWhiteSpace(Model.Course.ReferenceNote)) { <p class="reference-source-note pre-line">@Model.Course.ReferenceNote</p> } else { <p>Các chủ đề của giáo trình gợi ý hướng xây dựng học phần. Bài học và bài tập trên CodeViet được tự biên soạn bằng tiếng Việt.</p> }@if (!String.IsNullOrWhiteSpace(Model.Course.ReferenceUrl)) { <a href="@Model.Course.ReferenceUrl" target="_blank" rel="noopener noreferrer">Thông tin giáo trình <span aria-hidden="true">↗</span></a> }<div class="reference-rule"></div><strong>Học cùng thực hành</strong><p>@(Model.Course.Language == "Java" ? "Đọc ví dụ, lưu thành Main.java và chạy bằng JDK. Sau đó viết lời giải cho bài tập tương ứng." : "Đọc ví dụ, thử trong Visual Studio và viết lời giải cho bài tập tương ứng.")</p><a href="@Url.Action("Index", "Exercises", new { course = Model.Course.CourseId, id = "" })">Xem @Model.ExerciseCount bài tập →</a></aside>
+        <aside class="reference-card">
+            <span class="reference-symbol @(Model.Course.Language == "Java" ? "java-symbol" : "")" aria-hidden="true">@Model.Course.Language</span>
+            <div class="eyebrow">GIÁO TRÌNH THAM KHẢO</div>
+            <h2>@Model.Course.ReferenceTitle</h2>
+            @if (!String.IsNullOrWhiteSpace(Model.Course.ReferenceNote))
+            {
+                <p class="reference-source-note pre-line">@Model.Course.ReferenceNote</p>
+            }
+            else
+            {
+                <p>Các chủ đề của giáo trình gợi ý hướng xây dựng học phần. Bài học và bài tập trên CodeViet được tự biên soạn bằng tiếng Việt.</p>
+            }
+            @if (!String.IsNullOrWhiteSpace(Model.Course.ReferenceUrl))
+            {
+                <a href="@Model.Course.ReferenceUrl" target="_blank" rel="noopener noreferrer">Thông tin giáo trình <span aria-hidden="true">↗</span></a>
+            }
+            <div class="reference-rule"></div>
+            <strong>Học cùng thực hành</strong>
+            <p>@(Model.Course.Language == "Java" ? "Đọc ví dụ, lưu thành Main.java và chạy bằng JDK. Sau đó viết lời giải cho bài tập tương ứng." : "Đọc ví dụ, thử trong Visual Studio và viết lời giải cho bài tập tương ứng.")</p>
+            <a href="@Url.Action("Index", "Exercises", new { course = Model.Course.CourseId, id = "" })">Xem @Model.ExerciseCount bài tập →</a>
+        </aside>
     </div>
 </section>

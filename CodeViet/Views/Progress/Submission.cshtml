@@ -1,23 +1,85 @@
 ﻿@model SubmissionPage
-@{var submission=Model.Submission; ViewBag.Title="Bài nộp #"+submission.SubmissionId; var language=submission.Exercise.Lesson.Chapter.Course.Language; var fileName=language=="Java"?"Main.java":"Program.cs"; var passed=Model.Results.Count(x=>x.Status==JudgeStatus.Accepted);}
-<section class="page-width submission-page" data-language="@language"><div class="breadcrumbs"><a href="@Url.Action("Index", "Progress")">Tiến độ</a><span>/</span><span>Bài nộp #@submission.SubmissionId</span></div><div class="page-heading"><div><h1>@submission.Exercise.Title</h1><p>Đã lưu lúc @submission.SubmittedAt.AddHours(7).ToString("HH:mm dd/MM/yyyy")</p></div><span class="status-badge @JudgeStatus.Tone(submission.Status)" data-submission-status="@submission.Status" data-status-url="@Url.Action("SubmissionStatus", "Progress", new { id = submission.SubmissionId })" data-reload-when-judged>@JudgeStatus.Label(submission.Status)</span></div>
-@if (JudgeStatus.IsPending(submission.Status)) { <div class="judge-note"><span class="status-dot"></span><p>Máy chấm đang chạy code của bạn với mọi test, kể cả test ẩn. Trang tự cập nhật khi có kết quả.</p></div> }
-else
-{
-    <p class="judge-summary">@if (submission.Score.HasValue) { <span>Điểm <strong>@submission.Score.Value.ToString("0.##")</strong></span> }@if (Model.Results.Count > 0) { <span>Đạt <strong>@passed / @Model.Results.Count</strong> test</span> }</p>
-    if (!string.IsNullOrEmpty(submission.JudgeMessage)) { <div class="example-heading"><h2>@(submission.Status == JudgeStatus.CompilationError ? "Lỗi biên dịch" : "Thông báo từ máy chấm")</h2></div><pre class="judge-message">@submission.JudgeMessage</pre> }
-    if (Model.Results.Count > 0)
+@{
+    var submission = Model.Submission;
+    ViewBag.Title = "Bài nộp #" + submission.SubmissionId;
+    var language = submission.Exercise.Lesson.Chapter.Course.Language;
+    var fileName = language == "Java" ? "Main.java" : "Program.cs";
+    var passed = Model.Results.Count(x => x.Status == JudgeStatus.Accepted);
+}
+<section class="page-width submission-page" data-language="@language">
+    <div class="breadcrumbs">
+        <a href="@Url.Action("Index", "Progress")">Tiến độ</a>
+        <span>/</span>
+        <span>Bài nộp #@submission.SubmissionId</span>
+    </div>
+    <div class="page-heading">
+        <div>
+            <h1>@submission.Exercise.Title</h1>
+            <p>Đã lưu lúc @submission.SubmittedAt.AddHours(7).ToString("HH:mm dd/MM/yyyy")</p>
+        </div>
+        <span class="status-badge @JudgeStatus.Tone(submission.Status)" data-submission-status="@submission.Status" data-status-url="@Url.Action("SubmissionStatus", "Progress", new { id = submission.SubmissionId })" data-reload-when-judged>@JudgeStatus.Label(submission.Status)</span>
+    </div>
+    @if (JudgeStatus.IsPending(submission.Status))
     {
-        <div class="example-heading"><h2>Kết quả từng test</h2></div>
-        <div class="test-results">
-        @for (var i = 0; i < Model.Results.Count; i++)
-        {
-            var result = Model.Results[i];
-            <div class="test-result"><div class="test-result-head"><strong>Test @(i + 1)</strong><span class="small muted">@(result.TestCase.IsSample ? "Test mẫu" : "Test ẩn")</span><span class="status-badge @JudgeStatus.Tone(result.Status)">@JudgeStatus.Label(result.Status)</span><span class="small muted">@result.ExecutionTimeMs ms · @(result.MemoryUsedKb / 1024) MB</span></div>
-            @if (result.TestCase.IsSample) { <div class="sample-grid test-io"><div><h3>ĐẦU VÀO</h3><pre>@(string.IsNullOrEmpty(result.TestCase.InputData) ? "Không có dữ liệu" : result.TestCase.InputData)</pre></div><div><h3>KẾT QUẢ ĐÚNG</h3><pre>@result.TestCase.ExpectedOutput</pre></div><div><h3>CODE CỦA BẠN IN RA</h3><pre>@result.ActualOutput</pre></div></div> }
-            </div>
-        }
+        <div class="judge-note">
+            <span class="status-dot"></span>
+            <p>Máy chấm đang chạy code của bạn với mọi test, kể cả test ẩn. Trang tự cập nhật khi có kết quả.</p>
         </div>
     }
-}
-<div class="example-heading"><h2>Code đã nộp</h2><button class="copy-button" type="button" data-copy="submitted-code">Sao chép</button></div><div class="code-panel"><div class="code-panel-top"><span>@fileName</span><span>@language</span></div><pre id="submitted-code"><code>@submission.SourceCode</code></pre></div><a class="button" href="@Url.Action("Details", "Exercises",new{id=submission.ExerciseId})">Quay lại làm bài →</a></section>
+    else
+    {
+        <p class="judge-summary">
+            @if (submission.Score.HasValue)
+            {
+                <span>Điểm <strong>@submission.Score.Value.ToString("0.##")</strong></span>
+            }
+            @if (Model.Results.Count > 0)
+            {
+                <span>Đạt <strong>@passed / @Model.Results.Count</strong> test</span>
+            }
+        </p>
+        if (!string.IsNullOrEmpty(submission.JudgeMessage))
+        {
+            <div class="example-heading">
+                <h2>@(submission.Status == JudgeStatus.CompilationError ? "Lỗi biên dịch" : "Thông báo từ máy chấm")</h2>
+            </div>
+            <pre class="judge-message">@submission.JudgeMessage</pre>
+        }
+        if (Model.Results.Count > 0)
+        {
+            <div class="example-heading"><h2>Kết quả từng test</h2></div>
+            <div class="test-results">
+                @for (var i = 0; i < Model.Results.Count; i++)
+                {
+                    var result = Model.Results[i];
+                    <div class="test-result">
+                        <div class="test-result-head">
+                            <strong>Test @(i + 1)</strong>
+                            <span class="small muted">@(result.TestCase.IsSample ? "Test mẫu" : "Test ẩn")</span>
+                            <span class="status-badge @JudgeStatus.Tone(result.Status)">@JudgeStatus.Label(result.Status)</span>
+                            <span class="small muted">@result.ExecutionTimeMs ms · @(result.MemoryUsedKb / 1024) MB</span>
+                        </div>
+                        @* Input and output are shown for sample tests only; a hidden test shows its verdict. *@
+                        @if (result.TestCase.IsSample)
+                        {
+                            <div class="sample-grid test-io">
+                                <div><h3>ĐẦU VÀO</h3><pre>@(string.IsNullOrEmpty(result.TestCase.InputData) ? "Không có dữ liệu" : result.TestCase.InputData)</pre></div>
+                                <div><h3>KẾT QUẢ ĐÚNG</h3><pre>@result.TestCase.ExpectedOutput</pre></div>
+                                <div><h3>CODE CỦA BẠN IN RA</h3><pre>@result.ActualOutput</pre></div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    }
+    <div class="example-heading">
+        <h2>Code đã nộp</h2>
+        <button class="copy-button" type="button" data-copy="submitted-code">Sao chép</button>
+    </div>
+    <div class="code-panel">
+        <div class="code-panel-top"><span>@fileName</span><span>@language</span></div>
+        <pre id="submitted-code"><code>@submission.SourceCode</code></pre>
+    </div>
+    <a class="button" href="@Url.Action("Details", "Exercises", new { id = submission.ExerciseId })">Quay lại làm bài →</a>
+</section>

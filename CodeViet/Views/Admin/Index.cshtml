@@ -1,10 +1,129 @@
 ﻿@model AdminPage
-@{ ViewBag.Title = "Quản trị nội dung"; }
-<section class="page-width admin-page"><div class="eyebrow">KHÔNG GIAN QUẢN TRỊ</div><div class="page-heading"><div><h1>Quản lý nội dung</h1><p>Chuẩn bị học phần, bài học, bài tập và bộ kiểm thử.</p></div><a class="button button-outline" href="@Url.Content("~/hoc-phan")">Xem học phần ↗</a></div>
-<div class="metric-grid four-metrics"><div class="metric-card"><span>Học phần / bài học</span><strong>@Model.Courses.Count<small> / @Model.Lessons.Count</small></strong></div><div class="metric-card"><span>Bài tập</span><strong>@Model.Exercises.Count</strong></div><div class="metric-card"><span>Tài khoản</span><strong>@Model.Users</strong></div><div class="metric-card"><span>Bài nộp</span><strong>@Model.Submissions</strong></div></div>
-<div class="admin-tabs" role="tablist" aria-label="Loại nội dung"><button type="button" role="tab" aria-selected="true" aria-controls="tab-lessons" data-tab="tab-lessons">Bài học</button><button type="button" role="tab" aria-selected="false" aria-controls="tab-exercises" data-tab="tab-exercises">Bài tập</button><button type="button" role="tab" aria-selected="false" aria-controls="tab-chapters" data-tab="tab-chapters">Chương học</button><button type="button" role="tab" aria-selected="false" aria-controls="tab-courses" data-tab="tab-courses">Học phần</button></div>
-<section class="tab-panel" id="tab-lessons" role="tabpanel"><div class="section-title-row"><h2>Danh sách bài học</h2><a class="button button-small" href="@Url.Action("Lesson")">+ Thêm bài học</a></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tên bài học</th><th>Học phần / chương</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>@foreach (var lesson in Model.Lessons) { <tr><td><strong>@lesson.Title</strong><small>Thứ tự @lesson.SortOrder</small></td><td>@lesson.Chapter.Course.Title<small>@lesson.Chapter.Title</small></td><td><span class="status-badge @(lesson.IsPublished ? "published" : "")">@(lesson.IsPublished ? "Đã xuất bản" : "Bản nháp")</span></td><td><a href="@Url.Action("Lesson", new { id = lesson.LessonId })">Chỉnh sửa →</a></td></tr> }</tbody></table></div></section>
-<section class="tab-panel" id="tab-exercises" role="tabpanel" hidden><div class="section-title-row"><h2>Danh sách bài tập</h2><a class="button button-small" href="@Url.Action("Exercise")">+ Thêm bài tập</a></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tên bài tập</th><th>Bài học</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>@foreach (var exercise in Model.Exercises) { <tr><td><strong>@exercise.Title</strong><small>@exercise.Lesson.Chapter.Course.Title</small></td><td>@exercise.Lesson.Title</td><td><span class="status-badge @(exercise.IsPublished ? "published" : "")">@(exercise.IsPublished ? "Đã xuất bản" : "Bản nháp")</span></td><td><a href="@Url.Action("Exercise", new { id = exercise.ExerciseId })">Sửa</a><a class="table-second-action" href="@Url.Action("Tests", new { id = exercise.ExerciseId })">Bộ test →</a></td></tr> }</tbody></table></div></section>
-<section class="tab-panel" id="tab-chapters" role="tabpanel" hidden><div class="section-title-row"><h2>Các chương học</h2><a class="button button-small" href="@Url.Action("Chapter")">+ Thêm chương</a></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Thứ tự</th><th>Tên chương</th><th>Học phần</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>@foreach (var chapter in Model.Chapters) { <tr><td>@chapter.SortOrder.ToString("00")</td><td><strong>@chapter.Title</strong></td><td>@chapter.Course.Title</td><td><span class="status-badge @(chapter.IsPublished ? "published" : "")">@(chapter.IsPublished ? "Đã xuất bản" : "Bản nháp")</span></td><td><a href="@Url.Action("Chapter", new { id = chapter.ChapterId })">Chỉnh sửa →</a></td></tr> }</tbody></table></div></section>
-<section class="tab-panel" id="tab-courses" role="tabpanel" hidden><div class="section-title-row"><h2>Các học phần</h2><a class="button button-small" href="@Url.Action("Course")">+ Thêm học phần</a></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Thứ tự</th><th>Tên học phần</th><th>Ngôn ngữ</th><th>Trình độ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>@foreach (var course in Model.Courses) { <tr><td>@course.SortOrder.ToString("00")</td><td><strong>@course.Title</strong><small>@course.Slug</small></td><td><span class="language-badge">@course.Language</span></td><td>@course.Level</td><td><span class="status-badge @(course.IsPublished ? "published" : "")">@(course.IsPublished ? "Đã xuất bản" : "Bản nháp")</span></td><td><a href="@Url.Action("Course", new { id = course.CourseId })">Chỉnh sửa →</a></td></tr> }</tbody></table></div></section>
+@{
+    ViewBag.Title = "Quản trị nội dung";
+}
+<section class="page-width admin-page">
+    <div class="eyebrow">KHÔNG GIAN QUẢN TRỊ</div>
+    <div class="page-heading">
+        <div>
+            <h1>Quản lý nội dung</h1>
+            <p>Chuẩn bị học phần, bài học, bài tập và bộ kiểm thử.</p>
+        </div>
+        <a class="button button-outline" href="@Url.Content("~/hoc-phan")">Xem học phần ↗</a>
+    </div>
+    <div class="metric-grid four-metrics">
+        <div class="metric-card"><span>Học phần / bài học</span><strong>@Model.Courses.Count<small> / @Model.Lessons.Count</small></strong></div>
+        <div class="metric-card"><span>Bài tập</span><strong>@Model.Exercises.Count</strong></div>
+        <div class="metric-card"><span>Tài khoản</span><strong>@Model.Users</strong></div>
+        <div class="metric-card"><span>Bài nộp</span><strong>@Model.Submissions</strong></div>
+    </div>
+    <div class="admin-tabs" role="tablist" aria-label="Loại nội dung">
+        <button type="button" role="tab" aria-selected="true" aria-controls="tab-lessons" data-tab="tab-lessons">Bài học</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab-exercises" data-tab="tab-exercises">Bài tập</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab-chapters" data-tab="tab-chapters">Chương học</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab-courses" data-tab="tab-courses">Học phần</button>
+    </div>
+
+    <section class="tab-panel" id="tab-lessons" role="tabpanel">
+        <div class="section-title-row">
+            <h2>Danh sách bài học</h2>
+            <a class="button button-small" href="@Url.Action("Lesson")">+ Thêm bài học</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Tên bài học</th><th>Học phần / chương</th><th>Trạng thái</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var lesson in Model.Lessons)
+                    {
+                        <tr>
+                            <td><strong>@lesson.Title</strong><small>Thứ tự @lesson.SortOrder</small></td>
+                            <td>@lesson.Chapter.Course.Title<small>@lesson.Chapter.Title</small></td>
+                            <td><span class="status-badge @(lesson.IsPublished ? "published" : "")">@(lesson.IsPublished ? "Đã xuất bản" : "Bản nháp")</span></td>
+                            <td><a href="@Url.Action("Lesson", new { id = lesson.LessonId })">Chỉnh sửa →</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="tab-panel" id="tab-exercises" role="tabpanel" hidden>
+        <div class="section-title-row">
+            <h2>Danh sách bài tập</h2>
+            <a class="button button-small" href="@Url.Action("Exercise")">+ Thêm bài tập</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Tên bài tập</th><th>Bài học</th><th>Trạng thái</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var exercise in Model.Exercises)
+                    {
+                        <tr>
+                            <td><strong>@exercise.Title</strong><small>@exercise.Lesson.Chapter.Course.Title</small></td>
+                            <td>@exercise.Lesson.Title</td>
+                            <td><span class="status-badge @(exercise.IsPublished ? "published" : "")">@(exercise.IsPublished ? "Đã xuất bản" : "Bản nháp")</span></td>
+                            <td><a href="@Url.Action("Exercise", new { id = exercise.ExerciseId })">Sửa</a><a class="table-second-action" href="@Url.Action("Tests", new { id = exercise.ExerciseId })">Bộ test →</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="tab-panel" id="tab-chapters" role="tabpanel" hidden>
+        <div class="section-title-row">
+            <h2>Các chương học</h2>
+            <a class="button button-small" href="@Url.Action("Chapter")">+ Thêm chương</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Thứ tự</th><th>Tên chương</th><th>Học phần</th><th>Trạng thái</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var chapter in Model.Chapters)
+                    {
+                        <tr>
+                            <td>@chapter.SortOrder.ToString("00")</td>
+                            <td><strong>@chapter.Title</strong></td>
+                            <td>@chapter.Course.Title</td>
+                            <td><span class="status-badge @(chapter.IsPublished ? "published" : "")">@(chapter.IsPublished ? "Đã xuất bản" : "Bản nháp")</span></td>
+                            <td><a href="@Url.Action("Chapter", new { id = chapter.ChapterId })">Chỉnh sửa →</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="tab-panel" id="tab-courses" role="tabpanel" hidden>
+        <div class="section-title-row">
+            <h2>Các học phần</h2>
+            <a class="button button-small" href="@Url.Action("Course")">+ Thêm học phần</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Thứ tự</th><th>Tên học phần</th><th>Ngôn ngữ</th><th>Trình độ</th><th>Trạng thái</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var course in Model.Courses)
+                    {
+                        <tr>
+                            <td>@course.SortOrder.ToString("00")</td>
+                            <td><strong>@course.Title</strong><small>@course.Slug</small></td>
+                            <td><span class="language-badge">@course.Language</span></td>
+                            <td>@course.Level</td>
+                            <td><span class="status-badge @(course.IsPublished ? "published" : "")">@(course.IsPublished ? "Đã xuất bản" : "Bản nháp")</span></td>
+                            <td><a href="@Url.Action("Course", new { id = course.CourseId })">Chỉnh sửa →</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 </section>

@@ -1,3 +1,62 @@
 ﻿@model List<TestCase>
-@{ViewBag.Title="Bộ kiểm thử";var exercise=(Exercise)ViewBag.Exercise;bool frozen=(bool)ViewBag.HasSubmissions;}
-<section class="page-width admin-page"><div class="breadcrumbs"><a href="@Url.Action("Index")">Quản trị</a><span>/</span><a href="@Url.Action("Exercise",new{id=exercise.ExerciseId})">@exercise.Title</a></div><div class="page-heading"><div><h1>Bộ kiểm thử</h1><p>@exercise.Title</p></div>@if(!frozen){<a class="button" href="@Url.Action("Test",new{exerciseId=exercise.ExerciseId})">+ Thêm test</a>}</div>@if(frozen){<p class="judge-note">Bài tập đã có bài nộp. Bộ test được giữ ổn định; tạo bài tập mới nếu cần thay đổi.</p>}<div class="table-wrap"><table class="data-table"><thead><tr><th>Thứ tự</th><th>Đầu vào</th><th>Đầu ra</th><th>Loại test</th><th>Thao tác</th></tr></thead><tbody>@foreach(var test in Model){<tr><td>@test.SortOrder</td><td><pre>@test.InputData</pre></td><td><pre>@test.ExpectedOutput</pre></td><td><span class="status-badge @(test.IsSample?"published":"")">@(test.IsSample?"Test mẫu":"Test ẩn")</span></td><td>@if(!frozen){<a href="@Url.Action("Test",new{exerciseId=exercise.ExerciseId,id=test.TestCaseId})">Sửa →</a>}else{<span class="muted">Đã khóa</span>}</td></tr>}</tbody></table></div>@if(Model.Count==0){<div class="empty-card"><h2>Chưa có bộ kiểm thử.</h2><p>Thêm ít nhất một test trước khi xuất bản bài tập.</p></div>}</section>
+@{
+    ViewBag.Title = "Bộ kiểm thử";
+    var exercise = (Exercise)ViewBag.Exercise;
+    bool frozen = (bool)ViewBag.HasSubmissions;
+}
+<section class="page-width admin-page">
+    <div class="breadcrumbs">
+        <a href="@Url.Action("Index")">Quản trị</a>
+        <span>/</span>
+        <a href="@Url.Action("Exercise", new { id = exercise.ExerciseId })">@exercise.Title</a>
+    </div>
+    <div class="page-heading">
+        <div>
+            <h1>Bộ kiểm thử</h1>
+            <p>@exercise.Title</p>
+        </div>
+        @if (!frozen)
+        {
+            <a class="button" href="@Url.Action("Test", new { exerciseId = exercise.ExerciseId })">+ Thêm test</a>
+        }
+    </div>
+    @if (frozen)
+    {
+        <p class="judge-note">Bài tập đã có bài nộp. Bộ test được giữ ổn định; tạo bài tập mới nếu cần thay đổi.</p>
+    }
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr><th>Thứ tự</th><th>Đầu vào</th><th>Đầu ra</th><th>Loại test</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var test in Model)
+                {
+                    <tr>
+                        <td>@test.SortOrder</td>
+                        <td><pre>@test.InputData</pre></td>
+                        <td><pre>@test.ExpectedOutput</pre></td>
+                        <td><span class="status-badge @(test.IsSample ? "published" : "")">@(test.IsSample ? "Test mẫu" : "Test ẩn")</span></td>
+                        <td>
+                            @if (!frozen)
+                            {
+                                <a href="@Url.Action("Test", new { exerciseId = exercise.ExerciseId, id = test.TestCaseId })">Sửa →</a>
+                            }
+                            else
+                            {
+                                <span class="muted">Đã khóa</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty-card">
+            <h2>Chưa có bộ kiểm thử.</h2>
+            <p>Thêm ít nhất một test trước khi xuất bản bài tập.</p>
+        </div>
+    }
+</section>

@@ -1,5 +1,5 @@
 {
-  "passed": 170,
+  "passed": 187,
   "checks": [
     "public page /",
     "public page /Courses",
@@ -169,9 +169,26 @@
     "exercise 13 accepts correct code and rejects the printed sample",
     "exercise 14 accepts correct code and rejects the printed sample",
     "exercise 15 accepts correct code and rejects the printed sample",
+    "guest cannot change a password",
+    "password change requires CSRF",
+    "password change needs the current password",
+    "new password needs letters and digits",
+    "new password must be confirmed",
+    "new password must differ from the current one",
+    "second session is open",
+    "password change keeps this session",
+    "password change ends other sessions",
+    "only the new password signs in",
+    "learner cannot reset a password",
+    "reset requires CSRF",
+    "reset shows a temporary password once",
+    "reset ends the sessions of the account",
+    "temporary password follows the password rule",
+    "only the temporary password signs in",
+    "admin cannot reset their own password",
     "admin schema export",
     "guest cannot export schema"
   ],
-  "nonce": "4fd764920d79",
-  "test_email": "qa-4fd764920d79@codeviet.local"
+  "nonce": "475550ddb100",
+  "test_email": "qa-475550ddb100@codeviet.local"
 }

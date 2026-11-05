@@ -77,9 +77,10 @@ namespace CodeViet
             if (identity == null || !identity.IsAuthenticated)
                 return;
             var access = AccountAccess.Find(identity.Name);
-            if (access == null || access.IsLocked)
+            if (access == null || access.IsLocked || identity.Ticket.UserData != access.PasswordStamp)
             {
-                // A deleted or locked account is signed out, and this request continues as a guest.
+                // A deleted or locked account, or a session from before a password change, is signed out,
+                // and this request continues as a guest.
                 FormsAuthentication.SignOut();
                 Context.User = new GenericPrincipal(new GenericIdentity(""), new string[0]);
                 return;

@@ -30,6 +30,17 @@
         <div class="metric-card"><span>Bài tập đã đạt</span><strong>@Model.AcceptedExercises<small> / @totalExercises</small></strong></div>
         <div class="metric-card"><span>Bài nộp</span><strong>@Model.SubmissionCount</strong></div>
     </div>
+    @if (TempData["TemporaryPassword"] != null)
+    {
+        <div class="temporary-password" role="status">
+            <div>
+                <strong>Mật khẩu tạm của @account.Email</strong>
+                <code id="temporary-password">@TempData["TemporaryPassword"]</code>
+            </div>
+            <button class="copy-button" type="button" data-copy="temporary-password" data-copied="Đã sao chép mật khẩu tạm.">Sao chép</button>
+            <p>Mật khẩu này chỉ hiện một lần. Hãy gửi riêng cho người dùng và nhắc họ đổi mật khẩu sau khi đăng nhập.</p>
+        </div>
+    }
     <div class="admin-panels">
         <section class="admin-panel">
             <h2>Vai trò</h2>
@@ -72,6 +83,22 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="locked" value="true" />
                     <button class="button danger" type="submit">Khóa tài khoản</button>
+                }
+            }
+        </section>
+        <section class="admin-panel">
+            <h2>Mật khẩu</h2>
+            @if (Model.IsSelf)
+            {
+                <p>Đổi mật khẩu của bạn ở trang <a href="@Url.Action("ChangePassword", "Account")">Đổi mật khẩu</a>.</p>
+            }
+            else
+            {
+                <p>Khi người này quên mật khẩu, website tạo một mật khẩu tạm chỉ hiện một lần. Mật khẩu cũ hết hiệu lực và mọi phiên đang đăng nhập kết thúc.</p>
+                using (Html.BeginForm("UserPassword", "Admin", new { id = account.UserId }, FormMethod.Post, new { data_confirm = "Đặt lại mật khẩu của " + account.Email + "?" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button class="button button-outline" type="submit">Đặt lại mật khẩu</button>
                 }
             }
         </section>

@@ -22,13 +22,13 @@ Nếu dùng tên SQL Server khác, sửa `Data Source` trong chuỗi kết nối
 | Quản trị | admin@codeviet.local | Admin@123456 |
 | Học viên | hocvien@codeviet.local | HocVien@123456 |
 
-Các tài khoản này phục vụ demo cục bộ. Đổi thông tin khởi tạo trước khi triển khai cho người dùng thật.
+Các tài khoản này phục vụ demo cục bộ. Trước khi triển khai cho người dùng thật, hãy đổi mật khẩu của chúng tại `/Account/ChangePassword`.
 
 ## Các chức năng đã có
 
 - Trang chủ, danh mục 5 học phần theo ngôn ngữ C# hoặc Java, trang giới thiệu và lộ trình riêng cho từng học phần; giao diện thích ứng với màn hình nhỏ.
 - Đọc 44 bài học, xem code ví dụ, sao chép, điều hướng bài trước và bài sau trong cùng học phần.
-- Đăng ký, đăng nhập, đăng xuất, phân quyền học viên và quản trị.
+- Đăng ký, đăng nhập, đăng xuất, đổi mật khẩu, phân quyền học viên và quản trị.
 - Lưu bài học hoàn thành trong SQL Server, xem tiến độ từng học phần; không tạo bản ghi tiến độ trùng.
 - Danh sách 49 bài tập, tìm theo tên và lọc theo học phần, chương.
 - Soạn code với số dòng, Tab chèn khoảng trắng, Ctrl+S lưu nháp trên trình duyệt, khôi phục code mẫu.
@@ -36,7 +36,7 @@ Các tài khoản này phục vụ demo cục bộ. Đổi thông tin khởi t�
 - Chạy thử code với test mẫu và chấm bài nộp với mọi test, kể cả test ẩn, trong sandbox; xem kết quả từng test, điểm và lỗi biên dịch.
 - Tìm học phần, bài học và bài tập từ ô tìm kiếm trên header; gõ có dấu hay không dấu đều được.
 - Quản trị thêm/sửa/ẩn học phần, chương, bài học và bài tập; thêm/sửa test mẫu hoặc test ẩn.
-- Quản lý người dùng tại `/Admin/Users`: tìm theo tên hoặc email, lọc theo vai trò và trạng thái, xem tiến độ và bài nộp (kể cả code) của từng người, khóa hoặc mở khóa tài khoản, đổi vai trò. Tài khoản chỉ bị khóa chứ không xóa, để giữ lịch sử học. Quản trị viên không tự khóa hay tự hạ quyền mình, nên website luôn còn ít nhất một quản trị viên.
+- Quản lý người dùng tại `/Admin/Users`: tìm theo tên hoặc email, lọc theo vai trò và trạng thái, xem tiến độ và bài nộp (kể cả code) của từng người, khóa hoặc mở khóa tài khoản, đổi vai trò, đặt lại mật khẩu cho người quên (website tạo mật khẩu tạm chỉ hiện một lần). Tài khoản chỉ bị khóa chứ không xóa, để giữ lịch sử học. Quản trị viên không tự khóa hay tự hạ quyền mình, nên website luôn còn ít nhất một quản trị viên.
 - Bài tập mới chỉ xuất bản sau khi có test. Test của bài đã có bài nộp được khóa để giữ ổn định.
 - Mọi bài tập có dữ liệu đầu vào đều có test ẩn, nên code chỉ in sẵn kết quả mẫu không đạt.
 - Xuất SQL tạo schema tại `/Admin/Schema` khi đăng nhập quản trị; bản SQL đã xuất nằm trong `Database/`.
@@ -77,7 +77,7 @@ Tests/          Kiểm thử HTTP các luồng tài khoản và phân quyền
 packages/       Thư viện MVC 5 và Entity Framework
 ```
 
-Mọi form thay đổi dữ liệu có anti forgery token. Cookie đăng nhập chỉ xác định tài khoản; vai trò và trạng thái khóa được đọc từ CSDL ở mỗi request (đệm 30 giây, xóa ngay khi quản trị viên thay đổi), nên khóa tài khoản hay đổi vai trò có hiệu lực ở lần tải trang tiếp theo mà không cần đăng nhập lại. Nội dung bài học và code được xuất bằng Razor encoding; nội dung bài học hiện dùng văn bản thuần trong trường `ContentHtml`. Ngày giờ lưu UTC và hiển thị theo UTC+7. Giao diện được kiểm tra ở 1280px và 390px.
+Mọi form thay đổi dữ liệu có anti forgery token. Cookie đăng nhập chỉ xác định tài khoản và mật khẩu đang dùng; vai trò, trạng thái khóa và mật khẩu hiện tại được đọc từ CSDL ở mỗi request (đệm 30 giây, xóa ngay khi có thay đổi), nên khóa tài khoản, đổi vai trò hay đổi mật khẩu có hiệu lực ở lần tải trang tiếp theo. Sau khi đổi hoặc đặt lại mật khẩu, các phiên đang mở bằng mật khẩu cũ kết thúc. Đăng nhập và đổi mật khẩu dùng chung giới hạn 10 lần sai trong 10 phút. Nội dung bài học và code được xuất bằng Razor encoding; nội dung bài học hiện dùng văn bản thuần trong trường `ContentHtml`. Ngày giờ lưu UTC và hiển thị theo UTC+7. Giao diện được kiểm tra ở 1280px và 390px.
 
 IIS chặn truy cập HTTP vào `Tests/`, `Database/`, `packages/`, `docs/` và `Judge/` để các fixture kiểm thử và dữ liệu nội bộ không trở thành tệp tải công khai.
 
@@ -89,7 +89,7 @@ Khi ứng dụng và máy chấm đang chạy, dùng Python 3:
 python Tests/smoke.py
 ```
 
-Script kiểm tra các trang, đăng ký, đăng nhập, chặn quyền quản trị của học viên, chống CSRF, lưu tiến độ, lưu code có ký tự HTML, quyền sở hữu bài nộp, tìm kiếm, chạy thử và chấm code (gồm cả việc sandbox chặn mạng, file, tiến trình và vòng lặp vô hạn), quản lý người dùng (đổi vai trò và khóa tài khoản có hiệu lực ngay, không thể tự khóa mình), các bài C# cơ bản (code đúng đạt mọi test, code chỉ in kết quả mẫu không đạt) và các view quản trị. Nó tạo tài khoản kiểm thử có tiền tố `qa-`; bản ghi của lần kiểm thử có thể được dọn bằng script `Tests/cleanup-smoke.ps1` với nonce được in cuối kết quả. Bản kiểm tra đã chạy được lưu trong `Tests/last-run.json`.
+Script kiểm tra các trang, đăng ký, đăng nhập, chặn quyền quản trị của học viên, chống CSRF, lưu tiến độ, lưu code có ký tự HTML, quyền sở hữu bài nộp, tìm kiếm, chạy thử và chấm code (gồm cả việc sandbox chặn mạng, file, tiến trình và vòng lặp vô hạn), quản lý người dùng (đổi vai trò và khóa tài khoản có hiệu lực ngay, không thể tự khóa mình), đổi và đặt lại mật khẩu (phiên cũ kết thúc, mật khẩu cũ hết hiệu lực), các bài C# cơ bản (code đúng đạt mọi test, code chỉ in kết quả mẫu không đạt) và các view quản trị. Nó tạo tài khoản kiểm thử có tiền tố `qa-`; bản ghi của lần kiểm thử có thể được dọn bằng script `Tests/cleanup-smoke.ps1` với nonce được in cuối kết quả. Bản kiểm tra đã chạy được lưu trong `Tests/last-run.json`.
 
 Script cũng kiểm tra danh mục học phần, bộ lọc bài tập, điều hướng không vượt sang học phần khác và tiến độ từng học phần độc lập. Có thể kiểm tra các ví dụ của 18 bài C# mở rộng và 16 bài Java bằng:
 

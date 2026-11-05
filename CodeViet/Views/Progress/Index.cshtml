@@ -10,7 +10,10 @@
             <h1>Chào @Model.User.FullName!</h1>
             <p>Mỗi bài học hoàn thành là một bước tiến.</p>
         </div>
-        <span class="pill">@Model.Courses.Count HỌC PHẦN</span>
+        <div class="heading-badges">
+            <span class="pill">@Model.Courses.Count HỌC PHẦN</span>
+            <a class="button button-outline button-small" href="@Url.Action("ChangePassword", "Account")">Đổi mật khẩu</a>
+        </div>
     </div>
     <div class="metric-grid">
         <div class="metric-card">

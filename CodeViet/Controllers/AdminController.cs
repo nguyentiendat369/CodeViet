@@ -396,6 +396,9 @@ namespace CodeViet.Controllers
             var account = Db.Users.Find(id);
             if (account == null)
                 return HttpNotFound();
+            // A temporary password appears on this page once; the browser must not keep a copy.
+            if (TempData.ContainsKey("TemporaryPassword"))
+                Response.Cache.SetNoStore();
             return View(
                 "User",
                 new UserDetailsPage
@@ -457,6 +460,27 @@ namespace CodeViet.Controllers
                 TempData["Success"] = locked
                     ? "Đã khóa tài khoản " + account.Email + ". Nếu đang đăng nhập, người này bị đăng xuất ở lần tải trang tiếp theo."
                     : "Đã mở khóa tài khoản " + account.Email + ".";
+            }
+            return RedirectToAction("User", new { id });
+        }
+
+        // For someone who forgot their password. The old one stops working, every session of the account ends,
+        // and the temporary password is shown once, on the page this redirects to.
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult UserPassword(int id)
+        {
+            var account = Db.Users.Find(id);
+            if (account == null)
+                return HttpNotFound();
+            if (account.Email == User.Identity.Name)
+                TempData["Error"] = "Hãy đổi mật khẩu của chính bạn ở trang Đổi mật khẩu.";
+            else
+            {
+                string password = PasswordService.GenerateTemporary();
+                account.PasswordHash = PasswordService.Hash(password);
+                Db.SaveChanges();
+                AccountAccess.Forget(account.Email);
+                TempData["TemporaryPassword"] = password;
             }
             return RedirectToAction("User", new { id });
         }

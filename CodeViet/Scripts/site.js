@@ -41,8 +41,8 @@
     document.querySelectorAll('[data-copy]').forEach(button => {
         button.addEventListener('click', async () => {
             const source = document.getElementById(button.dataset.copy);
-            try { await navigator.clipboard.writeText(source.textContent); notify('Đã sao chép code.'); }
-            catch { notify('Chọn đoạn code và nhấn Ctrl+C để sao chép.'); }
+            try { await navigator.clipboard.writeText(source.textContent); notify(button.dataset.copied || 'Đã sao chép code.'); }
+            catch { notify('Chọn đoạn chữ và nhấn Ctrl+C để sao chép.'); }
         });
     });
     // Colors C# and Java code without a parser: a name's kind comes from its neighbours and the types

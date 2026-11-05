@@ -223,7 +223,7 @@ run_url, state = run_code(student, 2, csharp_sum)
 check('run passes the sample tests', state['status'] == 'Accepted' and len(state['results']) == 1 and state['results'][0]['output'].strip() == state['results'][0]['expected'].strip())
 check('run shows compile errors', run_code(student, 2, 'class Program { static void Main() { int x = } }')[1]['message'].count('CS1525') > 0)
 site_file = str(Path(__file__).resolve().parents[1] / 'Web.config')
-escape = 'class Program { static void Main() { string open = ""; try { var c = new System.Net.Sockets.TcpClient(); if (c.ConnectAsync("127.0.0.1", 5085).Wait(1000)) open += "network "; } catch (System.Exception) { } try { System.IO.File.ReadAllText(@"' + site_file + '"); open += "files "; } catch (System.Exception) { } try { System.IO.File.WriteAllText("escape.txt", "x"); open += "writes "; } catch (System.Exception) { } try { System.Diagnostics.Process.Start("cmd.exe", "/c exit"); open += "processes"; } catch (System.Exception) { } System.Console.Write(open == "" ? "BLOCKED" : open); } }'
+escape = 'class Program { static void Main() { string open = ""; try { var c = new System.Net.Sockets.TcpClient(); if (c.ConnectAsync("127.0.0.1", 5085).Wait(500)) open += "network "; } catch (System.Exception) { } try { System.IO.File.ReadAllText(@"' + site_file + '"); open += "files "; } catch (System.Exception) { } try { System.IO.File.WriteAllText("escape.txt", "x"); open += "writes "; } catch (System.Exception) { } try { System.Diagnostics.Process.Start("cmd.exe", "/c exit"); open += "processes"; } catch (System.Exception) { } System.Console.Write(open == "" ? "BLOCKED" : open); } }'
 check('sandbox blocks network, site files, writes and processes', run_code(student, 2, escape)[1]['results'][0]['output'] == 'BLOCKED')
 check('endless loop stops at the time limit', run_code(student, 2, 'class Program { static void Main() { while (true) { } } }')[1]['status'] == 'TimeLimitExceeded')
 java_page = student.request('/bai-tap/' + str(java_exercise_id))[1]
@@ -418,6 +418,43 @@ for exercise_id, body in zip(course_exercises[1][2:], basic_solutions):
     sample = unescape(re.search(r'<h3>ĐẦU RA</h3><pre>(.*?)</pre>', student.request('/bai-tap/%d' % exercise_id)[1], re.S).group(1)).replace('\r', '')
     printed = submit(student, exercise_id, 'class Program { static void Main() { System.Console.Write("' + sample.replace('\n', '\\n') + '"); } }')
     check('exercise %d accepts correct code and rejects the printed sample' % exercise_id, state['status'] == 'Accepted' and state['score'] == 100 and printed['status'] == 'WrongAnswer')
+
+# Passwords: a change needs the current password and ends other sessions; an administrator can reset a forgotten one.
+CHANGE_PASSWORD = '/Account/ChangePassword'
+NEW_PASSWORD = 'SmokeChanged123456'
+def signs_in(email, password):
+    return Client().post('/Account/Login', '/Account/Login', {'Email':email, 'Password':password})[0] == 302
+check('guest cannot change a password', guest.request(CHANGE_PASSWORD)[0] == 302)
+check('password change requires CSRF', student.request(CHANGE_PASSWORD, {'CurrentPassword':PASSWORD, 'NewPassword':NEW_PASSWORD, 'ConfirmPassword':NEW_PASSWORD})[0] >= 400)
+status, html, _ = student.post(CHANGE_PASSWORD, CHANGE_PASSWORD, {'CurrentPassword':'NotThePassword1', 'NewPassword':NEW_PASSWORD, 'ConfirmPassword':NEW_PASSWORD})
+check('password change needs the current password', status == 200 and 'hiện tại chưa đúng' in unescape(html))
+for name, new_password, confirmation, message in [
+    ('new password needs letters and digits', 'onlyletters', 'onlyletters', 'cần có chữ và số'),
+    ('new password must be confirmed', NEW_PASSWORD, 'Different123', 'chưa khớp'),
+    ('new password must differ from the current one', PASSWORD, PASSWORD, 'cần khác mật khẩu hiện tại'),
+]:
+    status, html, _ = student.post(CHANGE_PASSWORD, CHANGE_PASSWORD, {'CurrentPassword':PASSWORD, 'NewPassword':new_password, 'ConfirmPassword':confirmation})
+    check(name, status == 200 and message in unescape(html))
+other_device = Client()
+other_device.post('/Account/Login', '/Account/Login', {'Email':EMAIL, 'Password':PASSWORD})
+check('second session is open', other_device.request('/Progress')[0] == 200)
+status, _, _ = student.post(CHANGE_PASSWORD, CHANGE_PASSWORD, {'CurrentPassword':PASSWORD, 'NewPassword':NEW_PASSWORD, 'ConfirmPassword':NEW_PASSWORD})
+check('password change keeps this session', status == 302 and student.request('/Progress')[0] == 200)
+check('password change ends other sessions', other_device.request('/Progress')[0] == 302)
+check('only the new password signs in', signs_in(EMAIL, NEW_PASSWORD) and not signs_in(EMAIL, PASSWORD))
+reset_path = '/Admin/UserPassword/' + qa_user_id
+check('learner cannot reset a password', student.post('/Progress', reset_path, {})[0] in [302, 403])
+check('reset requires CSRF', admin.request(reset_path, {})[0] >= 400)
+status, _, _ = admin.post(qa_user_path, reset_path, {})
+html = admin.request(qa_user_path)[1]
+temporary = re.search(r'id="temporary-password">([^<]+)<', html)
+check('reset shows a temporary password once', status == 302 and temporary is not None and 'id="temporary-password"' not in admin.request(qa_user_path)[1])
+check('reset ends the sessions of the account', student.request('/Progress')[0] == 302)
+check('temporary password follows the password rule', re.search(r'^(?=.*[A-Za-z])(?=.*\d).{12}$', temporary.group(1)) is not None)
+check('only the temporary password signs in', signs_in(EMAIL, temporary.group(1)) and not signs_in(EMAIL, NEW_PASSWORD))
+admin.post('/Admin/User/' + admin_id, '/Admin/UserPassword/' + admin_id, {})
+status, html, _ = admin.request('/Admin/User/' + admin_id)
+check('admin cannot reset their own password', status == 200 and 'id="temporary-password"' not in html and signs_in('admin@codeviet.local', 'Admin@123456'))
 
 status, sql, _ = admin.request('/Admin/Schema')
 check('admin schema export', status == 200 and 'CREATE TABLE' in sql.upper() and '[dbo].[Users]' in sql and '[dbo].[Courses]' in sql and '[CourseId]' in sql and '[Language]' in sql and '[ReferenceNote]' in sql)

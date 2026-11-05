@@ -22,9 +22,8 @@ namespace CodeViet.Controllers
             if (!ModelState.IsValid)
                 return View(model);
             string email = model.Email.Trim().ToLowerInvariant();
-            string key = "CodeViet.Login." + Request.UserHostAddress + "." + email;
-            int attempts = (HttpRuntime.Cache[key] as int?) ?? 0;
-            if (attempts >= 10)
+            string key = AttemptsKey(email);
+            if (Attempts(key) >= 10)
             {
                 ModelState.AddModelError("", "Bạn đã thử nhiều lần. Vui lòng thử lại sau 10 phút.");
                 return View(model);
@@ -32,13 +31,7 @@ namespace CodeViet.Controllers
             var user = Db.Users.SingleOrDefault(x => x.Email == email);
             if (user == null || !PasswordService.Verify(model.Password, user.PasswordHash))
             {
-                HttpRuntime.Cache.Insert(
-                    key,
-                    attempts + 1,
-                    null,
-                    DateTime.UtcNow.AddMinutes(10),
-                    System.Web.Caching.Cache.NoSlidingExpiration
-                );
+                CountWrongPassword(key);
                 ModelState.AddModelError("", "Email hoặc mật khẩu chưa đúng.");
                 return View(model);
             }
@@ -112,6 +105,67 @@ namespace CodeViet.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        [Authorize, HttpGet]
+        public ActionResult ChangePassword()
+        {
+            return View(new ChangePasswordModel());
+        }
+
+        [Authorize, HttpPost, ValidateAntiForgeryToken]
+        public ActionResult ChangePassword(ChangePasswordModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+            var user = CurrentUser;
+            string key = AttemptsKey(user.Email);
+            if (Attempts(key) >= 10)
+            {
+                ModelState.AddModelError("", "Bạn đã thử nhiều lần. Vui lòng thử lại sau 10 phút.");
+                return View(model);
+            }
+            if (!PasswordService.Verify(model.CurrentPassword, user.PasswordHash))
+            {
+                CountWrongPassword(key);
+                ModelState.AddModelError("CurrentPassword", "Mật khẩu hiện tại chưa đúng.");
+                return View(model);
+            }
+            HttpRuntime.Cache.Remove(key);
+            if (model.NewPassword == model.CurrentPassword)
+            {
+                ModelState.AddModelError("NewPassword", "Mật khẩu mới cần khác mật khẩu hiện tại.");
+                return View(model);
+            }
+            user.PasswordHash = PasswordService.Hash(model.NewPassword);
+            Db.SaveChanges();
+            AccountAccess.Forget(user.Email);
+            // A new cookie keeps this session; sessions on other devices end at their next request.
+            SignIn(user);
+            TempData["Success"] = "Đã đổi mật khẩu. Các thiết bị khác đang đăng nhập sẽ tự đăng xuất.";
+            return RedirectToAction("Index", "Progress");
+        }
+
+        // Sign-in and password change share one count, so a stolen session cannot guess the password either.
+        private string AttemptsKey(string email)
+        {
+            return "CodeViet.Login." + Request.UserHostAddress + "." + email;
+        }
+
+        private static int Attempts(string key)
+        {
+            return (HttpRuntime.Cache[key] as int?) ?? 0;
+        }
+
+        private static void CountWrongPassword(string key)
+        {
+            HttpRuntime.Cache.Insert(
+                key,
+                Attempts(key) + 1,
+                null,
+                DateTime.UtcNow.AddMinutes(10),
+                System.Web.Caching.Cache.NoSlidingExpiration
+            );
+        }
+
         private void SignIn(Models.User user)
         {
             var ticket = new FormsAuthenticationTicket(
@@ -120,7 +174,7 @@ namespace CodeViet.Controllers
                 DateTime.Now,
                 DateTime.Now.AddMinutes(30),
                 false,
-                user.Role
+                AccountAccess.Stamp(user.PasswordHash)
             );
             Response.Cookies.Add(
                 new HttpCookie(

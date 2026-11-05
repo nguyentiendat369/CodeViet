@@ -1,5 +1,5 @@
 {
-  "passed": 169,
+  "passed": 170,
   "checks": [
     "public page /",
     "public page /Courses",
@@ -91,6 +91,7 @@
     "correct submission saves",
     "submission judged on every test",
     "hidden test data stays hidden after judging",
+    "trial runs do not hold back submissions",
     "login avoids external redirects",
     "internal fixture denied even to admin",
     "another user cannot read a run",
@@ -171,6 +172,6 @@
     "admin schema export",
     "guest cannot export schema"
   ],
-  "nonce": "62668d483fd8",
-  "test_email": "qa-62668d483fd8@codeviet.local"
+  "nonce": "4fd764920d79",
+  "test_email": "qa-4fd764920d79@codeviet.local"
 }

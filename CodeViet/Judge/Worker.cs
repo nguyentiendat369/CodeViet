@@ -11,8 +11,8 @@ using CodeViet.Models;
 
 namespace CodeViet.Judge
 {
-    // Takes trial runs and submissions from the database one at a time. Trial runs go first: the learner is
-    // waiting for them on the exercise page. Run a single worker; it resets unfinished work when it starts.
+    // Takes trial runs and submissions from the database one at a time, one of each per pass, so a steady stream
+    // of trial runs cannot hold back submissions. Run a single worker; it resets unfinished work when it starts.
     internal sealed class Worker
     {
         private const int KeptChars = 4000;
@@ -37,7 +37,9 @@ namespace CodeViet.Judge
             {
                 try
                 {
-                    if (JudgeNextRun() || JudgeNextSubmission())
+                    bool judgedRun = JudgeNextRun();
+                    bool judgedSubmission = JudgeNextSubmission();
+                    if (judgedRun || judgedSubmission)
                         continue;
                     if (DateTime.UtcNow >= nextCleanup)
                     {

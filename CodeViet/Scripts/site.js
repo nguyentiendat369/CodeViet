@@ -213,7 +213,8 @@
             const response = await fetch(runButton.dataset.runCode, { method: 'POST', body: new FormData(document.getElementById('submission-form')), credentials: 'same-origin' });
             const started = await response.json();
             if (!response.ok) throw new Error(started.error || 'Không gửi được code.');
-            for (let tries = 0; tries < 60; tries++) {
+            // A busy judge can take a while: this waits two minutes before saying it has not answered.
+            for (let tries = 0; tries < 160; tries++) {
                 await new Promise(resolve => setTimeout(resolve, tries === 0 ? 400 : 750));
                 const state = await (await fetch(started.url, { credentials: 'same-origin' })).json();
                 showRun(state);

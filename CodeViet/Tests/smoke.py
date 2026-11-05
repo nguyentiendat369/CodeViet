@@ -238,6 +238,29 @@ state = judged(student, submission_path.replace('/Submission/', '/SubmissionStat
 check('submission judged on every test', state['status'] == 'Accepted' and state['score'] == 100)
 status, html, _ = student.request(submission_path)
 check('hidden test data stays hidden after judging', html.count('class="test-result"') == 3 and html.count('Test ẩn') == 2 and '-2\n7' not in html and '-2\r\n7' not in html)
+# Trial runs must not hold back submissions: with other learners' runs waiting, the submission still goes next.
+other_learners = []
+for suffix in 'bc':
+    client = Client()
+    status, _, _ = client.post('/Account/Register', '/Account/Register', {'FullName':'CodeViet QA', 'Email':'qa-%s-%s@codeviet.local' % (NONCE, suffix), 'Password':PASSWORD, 'ConfirmPassword':PASSWORD})
+    assert status == 302, ('register', suffix, status)
+    other_learners.append(client)
+def start_slow_run(client):
+    status, body, _ = client.post('/bai-tap/2', '/Exercises/Run', {'ExerciseId':2, 'SourceCode':'class Program { static void Main() { System.Threading.Thread.Sleep(1500); } }'})
+    assert status == 200, ('run', status, body[:300])
+    return json.loads(body)['url']
+first_run = start_slow_run(student)
+for _ in range(300):
+    if json.loads(student.request(first_run)[1])['status'] != 'AwaitingJudge':
+        break
+    time.sleep(0.1)
+waiting_runs = [(client, start_slow_run(client)) for client in other_learners]
+student.post('/bai-tap/2', '/Exercises/Submit', {'ExerciseId':2, 'SourceCode':csharp_sum})
+queued = re.search(r'href="(/Progress/Submission/\d+)"', student.request('/Progress')[1]).group(1)
+judged(student, queued.replace('/Submission/', '/SubmissionStatus/'))
+check('trial runs do not hold back submissions', json.loads(waiting_runs[-1][0].request(waiting_runs[-1][1])[1])['pending'])
+for client, url in waiting_runs:
+    judged(client, url)
 
 admin = Client()
 status, _, headers = admin.post('/Account/Login', '/Account/Login', {'Email':'admin@codeviet.local','Password':'Admin@123456','ReturnUrl':'https://example.invalid/'})

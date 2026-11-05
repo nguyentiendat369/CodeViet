@@ -47,6 +47,7 @@ Code của học viên được chạy bởi **máy chấm riêng** trong `Judge
 
 - **Chạy thử** đưa code vào bảng `CodeRuns`. Máy chấm chạy với các test mẫu; trang bài tập tự hiện đầu vào, kết quả đúng và kết quả code in ra. Kết quả chạy thử được giữ một giờ.
 - **Lưu bài nộp** đưa bài vào hàng đợi (`Status = AwaitingJudge`). Máy chấm chạy với mọi test, ghi từng kết quả vào `SubmissionResults`, rồi cập nhật `Status`, `Score` (phần trăm test đạt) và `JudgeMessage` (lỗi biên dịch hoặc lỗi khi chạy test mẫu). Trang bài nộp chỉ hiện đầu vào, đầu ra của test mẫu; test ẩn chỉ hiện kết quả.
+- Máy chấm làm xen kẽ một lượt chạy thử và một bài nộp, nên nhiều người chạy thử cùng lúc không làm bài nộp phải chờ mãi.
 - Các trạng thái nằm trong `Models/JudgeStatus.cs`, dùng chung cho web và máy chấm: `Accepted`, `WrongAnswer`, `TimeLimitExceeded`, `MemoryLimitExceeded`, `OutputLimitExceeded`, `RuntimeError`, `CompilationError`, `SystemError`.
 
 C# được biên dịch bằng Roslyn của Visual Studio 2022 với C# 7.3 cho .NET Framework 4.8; Java bằng `javac` của JDK trong `JAVA_HOME`. Máy chấm dùng `jlink` tạo một runtime Java chỉ gồm `java.base` trong `%LOCALAPPDATA%\CodeViet.Judge`, nên không phải đổi quyền thư mục JDK. Các đường dẫn đổi được trong `Judge/App.config`.

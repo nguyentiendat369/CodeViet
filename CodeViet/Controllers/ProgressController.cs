@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
@@ -52,17 +51,20 @@ namespace CodeViet.Controllers
                         .ThenBy(x => x.Chapter.SortOrder)
                         .ThenBy(x => x.SortOrder)
                         .FirstOrDefault(),
-                    History = RecentHistory(user.UserId),
+                    History = SubmissionHistory.Recent(Db, user.UserId, 30),
                 }
             );
         }
 
+        // Learners open their own submissions; administrators also open any learner's from user management.
         public ActionResult Submission(int id)
         {
             int uid = CurrentUser.UserId;
+            bool admin = User.IsInRole("Admin");
             var submission = Db
                 .Submissions.Include(x => x.Exercise.Lesson.Chapter.Course)
-                .SingleOrDefault(x => x.SubmissionId == id && x.UserId == uid);
+                .Include(x => x.User)
+                .SingleOrDefault(x => x.SubmissionId == id && (admin || x.UserId == uid));
             if (submission == null)
                 return HttpNotFound();
             return View(
@@ -84,8 +86,9 @@ namespace CodeViet.Controllers
         public ActionResult SubmissionStatus(int id)
         {
             int uid = CurrentUser.UserId;
+            bool admin = User.IsInRole("Admin");
             var submission = Db
-                .Submissions.Where(x => x.SubmissionId == id && x.UserId == uid)
+                .Submissions.Where(x => x.SubmissionId == id && (admin || x.UserId == uid))
                 .Select(x => new { x.Status, x.Score })
                 .SingleOrDefault();
             if (submission == null)
@@ -103,40 +106,5 @@ namespace CodeViet.Controllers
             );
         }
 
-        // The history table shows status and exercise names only, so source code and lesson text stay in the database.
-        private List<Submission> RecentHistory(int userId)
-        {
-            return Db
-                .Submissions.Where(x => x.UserId == userId)
-                .OrderByDescending(x => x.SubmittedAt)
-                .Take(30)
-                .Select(x => new
-                {
-                    x.SubmissionId,
-                    x.ExerciseId,
-                    x.Status,
-                    x.Score,
-                    x.SubmittedAt,
-                    ExerciseTitle = x.Exercise.Title,
-                    CourseLanguage = x.Exercise.Lesson.Chapter.Course.Language,
-                })
-                .ToList()
-                .Select(x => new Submission
-                {
-                    SubmissionId = x.SubmissionId,
-                    UserId = userId,
-                    ExerciseId = x.ExerciseId,
-                    Status = x.Status,
-                    Score = x.Score,
-                    SubmittedAt = x.SubmittedAt,
-                    Exercise = new Exercise
-                    {
-                        ExerciseId = x.ExerciseId,
-                        Title = x.ExerciseTitle,
-                        Lesson = new Lesson { Chapter = new Chapter { Course = new Course { Language = x.CourseLanguage } } },
-                    },
-                })
-                .ToList();
-        }
     }
 }

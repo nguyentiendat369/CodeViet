@@ -8,7 +8,17 @@
 }
 <section class="page-width submission-page" data-language="@language">
     <div class="breadcrumbs">
-        <a href="@Url.Action("Index", "Progress")">Tiến độ</a>
+        @if (submission.User.Email == User.Identity.Name)
+        {
+            <a href="@Url.Action("Index", "Progress")">Tiến độ</a>
+        }
+        else
+        {
+            @* An administrator opened a learner's submission from user management. *@
+            <a href="@Url.Action("Users", "Admin", new { id = "" })">Người dùng</a>
+            <span>/</span>
+            <a href="@Url.Action("User", "Admin", new { id = submission.UserId })">@submission.User.FullName</a>
+        }
         <span>/</span>
         <span>Bài nộp #@submission.SubmissionId</span>
     </div>

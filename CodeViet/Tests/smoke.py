@@ -339,6 +339,33 @@ check('exercise without tests stays draft', status == 200 and 'thêm bộ kiểm
 # Exercise 2 has the student's submission. Oversized input means a broken lock re-renders the form instead of saving.
 status, _, headers = admin.post('/Admin/Test?exerciseId=2', '/Admin/Test', {'TestCaseId':0,'ExerciseId':2,'InputData':'x' * 4001,'ExpectedOutput':'','IsSample':'false','SortOrder':999})
 check('tests locked after submissions', status == 302 and headers.get('Location', '').endswith('/Admin/Tests/2') and re.search(r'class="notice error"[^>]*>Bộ kiểm thử đã có bài nộp', unescape(admin.request('/Admin/Tests/2')[1])) is not None)
+# User management: role changes and locks apply at the account's next request, without signing in again.
+status, html, _ = admin.request('/Admin/Users?' + urlencode({'q':EMAIL}))
+qa_user = re.search(r'href="/Admin/User/(\d+)"', html)
+check('admin finds a user by email', status == 200 and EMAIL in html and qa_user is not None)
+qa_user_id = qa_user.group(1)
+qa_user_path = '/Admin/User/' + qa_user_id
+check('learner cannot open user management', student.request('/Admin/Users')[0] in [302, 403])
+status, html, _ = admin.request(qa_user_path)
+check('user page lists the learner submissions', status == 200 and 'href="' + submission_path + '"' in html)
+check('admin can read a learner submission', admin.request(submission_path)[0] == 200)
+status, _, _ = admin.post(qa_user_path, '/Admin/UserRole/' + qa_user_id, {'role':'Admin'})
+check('promotion applies without signing in again', status == 302 and student.request('/Admin')[0] == 200)
+status, _, _ = admin.post(qa_user_path, '/Admin/UserRole/' + qa_user_id, {'role':'Student'})
+check('demotion applies without signing in again', status == 302 and student.request('/Admin')[0] in [302, 403])
+status, _, _ = admin.post(qa_user_path, '/Admin/UserLock/' + qa_user_id, {'locked':'true'})
+check('locked account is signed out at its next request', status == 302 and student.request('/Progress')[0] == 302)
+status, html, _ = student.post('/Account/Login', '/Account/Login', {'Email':EMAIL, 'Password':PASSWORD})
+check('locked account cannot sign in', status == 200 and 'bị khóa' in unescape(html))
+admin.post(qa_user_path, '/Admin/UserLock/' + qa_user_id, {'locked':'false'})
+status, _, _ = student.post('/Account/Login', '/Account/Login', {'Email':EMAIL, 'Password':PASSWORD})
+check('unlocked account signs in again', status == 302 and student.request('/Progress')[0] == 200)
+admin_id = re.search(r'href="/Admin/User/(\d+)"', admin.request('/Admin/Users?' + urlencode({'q':'admin@codeviet.local'}))[1]).group(1)
+admin.post('/Admin/User/' + admin_id, '/Admin/UserRole/' + admin_id, {'role':'Student'})
+admin.post('/Admin/User/' + admin_id, '/Admin/UserLock/' + admin_id, {'locked':'true'})
+status, html, _ = admin.request('/Admin/User/' + admin_id)
+check('admin cannot demote or lock themselves', status == 200 and 'không thể tự khóa' in unescape(html) and admin.request('/Admin/Users')[0] == 200)
+
 status, sql, _ = admin.request('/Admin/Schema')
 check('admin schema export', status == 200 and 'CREATE TABLE' in sql.upper() and '[dbo].[Users]' in sql and '[dbo].[Courses]' in sql and '[CourseId]' in sql and '[Language]' in sql and '[ReferenceNote]' in sql)
 database = Path(__file__).resolve().parents[1] / 'Database'

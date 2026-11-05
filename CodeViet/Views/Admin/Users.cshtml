@@ -1,0 +1,95 @@
+@model UserListPage
+@{
+    ViewBag.Title = "Quản lý người dùng";
+    int first = Model.Total == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1;
+    int last = Math.Min(Model.Page * Model.PageSize, Model.Total);
+    bool filtered = Model.Query.Length > 0 || !string.IsNullOrEmpty(Model.Role) || !string.IsNullOrEmpty(Model.Status);
+}
+<section class="page-width admin-page">
+    <div class="breadcrumbs">
+        <a href="@Url.Action("Index", "Admin", new { id = "" })">Quản trị</a>
+        <span>/</span>
+        <span>Người dùng</span>
+    </div>
+    <div class="page-heading">
+        <div>
+            <h1>Quản lý người dùng</h1>
+            <p>Tìm tài khoản, xem tiến độ và bài nộp, khóa tài khoản hoặc đổi vai trò.</p>
+        </div>
+    </div>
+    <div class="metric-grid four-metrics">
+        <div class="metric-card"><span>Tài khoản</span><strong>@Model.AllUsers</strong></div>
+        <div class="metric-card"><span>Quản trị viên</span><strong>@Model.Admins</strong></div>
+        <div class="metric-card"><span>Đang bị khóa</span><strong>@Model.Locked</strong></div>
+        <div class="metric-card"><span>Đăng nhập trong 7 ngày</span><strong>@Model.ActiveThisWeek</strong></div>
+    </div>
+    <form class="filter-form course-filter-form" method="get" action="@Url.Action("Users", "Admin", new { id = "" })">
+        <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="@Model.Query" placeholder="Tìm theo tên hoặc email" aria-label="Tìm theo tên hoặc email" maxlength="100" /></label>
+        <label>
+            <span class="sr-only">Vai trò</span>
+            <select name="role">
+                <option value="">Mọi vai trò</option>
+                <option value="Admin" selected="@(Model.Role == "Admin")">Quản trị viên</option>
+                <option value="Student" selected="@(Model.Role == "Student")">Học viên</option>
+            </select>
+        </label>
+        <label>
+            <span class="sr-only">Trạng thái</span>
+            <select name="status">
+                <option value="">Mọi trạng thái</option>
+                <option value="active" selected="@(Model.Status == "active")">Đang hoạt động</option>
+                <option value="locked" selected="@(Model.Status == "locked")">Đang bị khóa</option>
+            </select>
+        </label>
+        <button class="button" type="submit">Lọc</button>
+    </form>
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-card">
+            <h2>Không có tài khoản phù hợp.</h2>
+            <p>Thử bỏ bớt điều kiện lọc hoặc tìm bằng một phần email.</p>
+            @if (filtered)
+            {
+                <a class="button button-outline" href="@Url.Action("Users", "Admin", new { id = "" })">Xem tất cả tài khoản</a>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="small muted list-summary">Hiển thị @first–@last trên @Model.Total tài khoản</p>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Học tập</th><th>Đăng nhập gần nhất</th><th><span class="sr-only">Chi tiết</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td><strong>@row.FullName</strong><small>@row.Email</small></td>
+                            <td>@(row.Role == "Admin" ? "Quản trị viên" : "Học viên")</td>
+                            <td><span class="status-badge @(row.IsLocked ? "failed" : "published")">@(row.IsLocked ? "Đã khóa" : "Hoạt động")</span></td>
+                            <td>@row.CompletedLessons bài học<small>@row.Submissions bài nộp</small></td>
+                            <td>@(row.LastLoginAt.HasValue ? row.LastLoginAt.Value.AddHours(7).ToString("dd/MM/yyyy HH:mm") : "Chưa ghi nhận")<small>Tạo ngày @row.CreatedAt.AddHours(7).ToString("dd/MM/yyyy")</small></td>
+                            <td><a href="@Url.Action("User", "Admin", new { id = row.UserId })">Chi tiết →</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        if (Model.Pages > 1)
+        {
+            <nav class="pagination" aria-label="Phân trang">
+                @if (Model.Page > 1)
+                {
+                    <a href="@Url.Action("Users", "Admin", new { id = "", q = Model.Query, role = Model.Role, status = Model.Status, page = Model.Page - 1 })">← Trang trước</a>
+                }
+                <span>Trang @Model.Page / @Model.Pages</span>
+                @if (Model.Page < Model.Pages)
+                {
+                    <a href="@Url.Action("Users", "Admin", new { id = "", q = Model.Query, role = Model.Role, status = Model.Status, page = Model.Page + 1 })">Trang sau →</a>
+                }
+            </nav>
+        }
+    }
+</section>

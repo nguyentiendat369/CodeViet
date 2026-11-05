@@ -9,7 +9,10 @@
             <h1>Quản lý nội dung</h1>
             <p>Chuẩn bị học phần, bài học, bài tập và bộ kiểm thử.</p>
         </div>
-        <a class="button button-outline" href="@Url.Content("~/hoc-phan")">Xem học phần ↗</a>
+        <div class="heading-actions">
+            <a class="button" href="@Url.Action("Users", "Admin", new { id = "" })">Quản lý người dùng</a>
+            <a class="button button-outline" href="@Url.Content("~/hoc-phan")">Xem học phần ↗</a>
+        </div>
     </div>
     <div class="metric-grid four-metrics">
         <div class="metric-card"><span>Học phần / bài học</span><strong>@Model.Courses.Count<small> / @Model.Lessons.Count</small></strong></div>

@@ -97,6 +97,8 @@ create table [dbo].[Users] (
     [PasswordHash] [nvarchar](max) not null,
     [Role] [nvarchar](20) not null,
     [CreatedAt] [datetime] not null,
+    [IsLocked] [bit] not null,
+    [LastLoginAt] [datetime] null,
     primary key ([UserId])
 );
 alter table [dbo].[CodeRuns] add constraint [CodeRun_Exercise] foreign key ([ExerciseId]) references [dbo].[Exercises]([ExerciseId]);

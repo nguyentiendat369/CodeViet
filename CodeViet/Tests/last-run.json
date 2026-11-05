@@ -1,5 +1,5 @@
 {
-  "passed": 146,
+  "passed": 156,
   "checks": [
     "public page /",
     "public page /Courses",
@@ -145,9 +145,19 @@
     "exercise requires existing lesson",
     "exercise without tests stays draft",
     "tests locked after submissions",
+    "admin finds a user by email",
+    "learner cannot open user management",
+    "user page lists the learner submissions",
+    "admin can read a learner submission",
+    "promotion applies without signing in again",
+    "demotion applies without signing in again",
+    "locked account is signed out at its next request",
+    "locked account cannot sign in",
+    "unlocked account signs in again",
+    "admin cannot demote or lock themselves",
     "admin schema export",
     "guest cannot export schema"
   ],
-  "nonce": "ff8568ac4d3b",
-  "test_email": "qa-ff8568ac4d3b@codeviet.local"
+  "nonce": "05145f13da05",
+  "test_email": "qa-05145f13da05@codeviet.local"
 }

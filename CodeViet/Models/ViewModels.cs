@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Web.Mvc;
@@ -166,6 +167,49 @@ namespace CodeViet.Models
     {
         public string Text { get; set; }
         public bool IsMatch { get; set; }
+    }
+
+    public class UserListPage
+    {
+        public List<UserRow> Rows { get; set; }
+        public string Query { get; set; }
+        public string Role { get; set; }
+        public string Status { get; set; }
+        public int Page { get; set; }
+        public int Pages { get; set; }
+        public int PageSize { get; set; }
+
+        // Rows matching the filters, and counts over every account for the summary cards.
+        public int Total { get; set; }
+        public int AllUsers { get; set; }
+        public int Admins { get; set; }
+        public int Locked { get; set; }
+        public int ActiveThisWeek { get; set; }
+    }
+
+    public class UserRow
+    {
+        public int UserId { get; set; }
+        public string FullName { get; set; }
+        public string Email { get; set; }
+        public string Role { get; set; }
+        public bool IsLocked { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? LastLoginAt { get; set; }
+        public int CompletedLessons { get; set; }
+        public int Submissions { get; set; }
+    }
+
+    public class UserDetailsPage
+    {
+        public User Account { get; set; }
+        public List<CourseSummary> Courses { get; set; }
+        public int AcceptedExercises { get; set; }
+        public int SubmissionCount { get; set; }
+        public List<Submission> Recent { get; set; }
+
+        // The administrator is looking at their own account and cannot lock or demote it.
+        public bool IsSelf { get; set; }
     }
 
     public class TestEditModel

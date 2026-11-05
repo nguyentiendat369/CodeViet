@@ -37,7 +37,9 @@ INSERT dbo.CodeVietSchemaVersions (Version, AppliedAtUtc) VALUES (1, SYSUTCDATET
 IF NOT EXISTS (SELECT 1 FROM dbo.CodeVietSchemaVersions WHERE Version=2)
 INSERT dbo.CodeVietSchemaVersions (Version, AppliedAtUtc) VALUES (2, SYSUTCDATETIME());
 IF NOT EXISTS (SELECT 1 FROM dbo.CodeVietSchemaVersions WHERE Version=3)
-INSERT dbo.CodeVietSchemaVersions (Version, AppliedAtUtc) VALUES (3, SYSUTCDATETIME());"
+INSERT dbo.CodeVietSchemaVersions (Version, AppliedAtUtc) VALUES (3, SYSUTCDATETIME());
+IF NOT EXISTS (SELECT 1 FROM dbo.CodeVietSchemaVersions WHERE Version=4)
+INSERT dbo.CodeVietSchemaVersions (Version, AppliedAtUtc) VALUES (4, SYSUTCDATETIME());"
                 );
                 transaction.Commit();
             }
@@ -129,6 +131,13 @@ BEGIN
  CREATE INDEX IX_UserId ON dbo.CodeRuns(UserId);
  CREATE INDEX IX_ExerciseId ON dbo.CodeRuns(ExerciseId);
 END"
+            );
+            // Version 4: user management. WITH VALUES leaves every existing account unlocked.
+            db.Database.ExecuteSqlCommand(
+                @"IF COL_LENGTH(N'dbo.Users', N'IsLocked') IS NULL
+ EXEC(N'ALTER TABLE dbo.Users ADD IsLocked bit NOT NULL CONSTRAINT DF_dbo_Users_IsLocked DEFAULT 0 WITH VALUES');
+IF COL_LENGTH(N'dbo.Users', N'LastLoginAt') IS NULL
+ EXEC(N'ALTER TABLE dbo.Users ADD LastLoginAt datetime NULL');"
             );
         }
 

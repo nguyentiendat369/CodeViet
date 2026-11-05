@@ -43,6 +43,15 @@ namespace CodeViet.Controllers
                 return View(model);
             }
             HttpRuntime.Cache.Remove(key);
+            // Checked after the password, so only the account's owner learns that it is locked.
+            if (user.IsLocked)
+            {
+                ModelState.AddModelError("", "Tài khoản này đã bị khóa. Hãy liên hệ quản trị viên.");
+                return View(model);
+            }
+            user.LastLoginAt = DateTime.UtcNow;
+            Db.SaveChanges();
+            AccountAccess.Forget(email);
             SignIn(user);
             if (Url.IsLocalUrl(model.ReturnUrl))
                 return Redirect(model.ReturnUrl);
@@ -73,6 +82,7 @@ namespace CodeViet.Controllers
                 PasswordHash = PasswordService.Hash(model.Password),
                 Role = "Student",
                 CreatedAt = DateTime.UtcNow,
+                LastLoginAt = DateTime.UtcNow,
             };
             Db.Users.Add(user);
             try
@@ -87,6 +97,7 @@ namespace CodeViet.Controllers
                 );
                 return View(model);
             }
+            AccountAccess.Forget(email);
             SignIn(user);
             TempData["Success"] = "Tài khoản đã sẵn sàng. Bắt đầu bài học đầu tiên nhé!";
             // No id: LearnController opens the first published lesson.

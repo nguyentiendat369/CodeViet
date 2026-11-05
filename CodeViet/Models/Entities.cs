@@ -23,6 +23,10 @@ namespace CodeViet.Models
         [Required, StringLength(20)]
         public string Role { get; set; }
         public DateTime CreatedAt { get; set; }
+
+        // A locked account cannot sign in, and its open sessions end at their next request.
+        public bool IsLocked { get; set; }
+        public DateTime? LastLoginAt { get; set; }
     }
 
     public class Course

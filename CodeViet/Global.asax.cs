@@ -74,8 +74,17 @@ namespace CodeViet
         protected void Application_AuthenticateRequest()
         {
             var identity = Context.User == null ? null : Context.User.Identity as FormsIdentity;
-            if (identity != null && identity.IsAuthenticated)
-                Context.User = new GenericPrincipal(identity, new[] { identity.Ticket.UserData });
+            if (identity == null || !identity.IsAuthenticated)
+                return;
+            var access = AccountAccess.Find(identity.Name);
+            if (access == null || access.IsLocked)
+            {
+                // A deleted or locked account is signed out, and this request continues as a guest.
+                FormsAuthentication.SignOut();
+                Context.User = new GenericPrincipal(new GenericIdentity(""), new string[0]);
+                return;
+            }
+            Context.User = new GenericPrincipal(identity, new[] { access.Role });
         }
     }
 }

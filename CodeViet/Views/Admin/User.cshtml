@@ -1,0 +1,133 @@
+@model UserDetailsPage
+@{
+    var account = Model.Account;
+    ViewBag.Title = account.FullName;
+    bool isAdmin = account.Role == "Admin";
+    int totalLessons = Model.Courses.Sum(x => x.LessonCount);
+    int completedLessons = Model.Courses.Sum(x => x.CompletedLessons);
+    int totalExercises = Model.Courses.Sum(x => x.ExerciseCount);
+}
+<section class="page-width admin-page">
+    <div class="breadcrumbs">
+        <a href="@Url.Action("Index", "Admin", new { id = "" })">Quản trị</a>
+        <span>/</span>
+        <a href="@Url.Action("Users", "Admin", new { id = "" })">Người dùng</a>
+        <span>/</span>
+        <span>@account.FullName</span>
+    </div>
+    <div class="page-heading">
+        <div>
+            <h1>@account.FullName</h1>
+            <p>@account.Email · tham gia ngày @account.CreatedAt.AddHours(7).ToString("dd/MM/yyyy") · @(account.LastLoginAt.HasValue ? "đăng nhập gần nhất lúc " + account.LastLoginAt.Value.AddHours(7).ToString("HH:mm dd/MM/yyyy") : "chưa ghi nhận lần đăng nhập")</p>
+        </div>
+        <div class="heading-badges">
+            <span class="pill">@(isAdmin ? "QUẢN TRỊ VIÊN" : "HỌC VIÊN")</span>
+            <span class="status-badge @(account.IsLocked ? "failed" : "published")">@(account.IsLocked ? "Đã khóa" : "Hoạt động")</span>
+        </div>
+    </div>
+    <div class="metric-grid">
+        <div class="metric-card"><span>Bài học hoàn thành</span><strong>@completedLessons<small> / @totalLessons</small></strong></div>
+        <div class="metric-card"><span>Bài tập đã đạt</span><strong>@Model.AcceptedExercises<small> / @totalExercises</small></strong></div>
+        <div class="metric-card"><span>Bài nộp</span><strong>@Model.SubmissionCount</strong></div>
+    </div>
+    <div class="admin-panels">
+        <section class="admin-panel">
+            <h2>Vai trò</h2>
+            @if (Model.IsSelf)
+            {
+                <p>Đây là tài khoản của bạn. Bạn không thể tự đổi vai trò, nên website luôn còn ít nhất một quản trị viên.</p>
+            }
+            else
+            {
+                <p>@(isAdmin ? "Quản trị viên soạn nội dung, quản lý test và người dùng." : "Học viên học bài, chạy thử và nộp bài.") Thay đổi có hiệu lực ở lần tải trang tiếp theo của người này, không cần đăng nhập lại.</p>
+                using (Html.BeginForm("UserRole", "Admin", new { id = account.UserId }, FormMethod.Post, new { data_confirm = isAdmin ? "Chuyển " + account.FullName + " thành học viên?" : "Cấp quyền quản trị cho " + account.FullName + "?" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="role" value="@(isAdmin ? "Student" : "Admin")" />
+                    <button class="button button-outline" type="submit">@(isAdmin ? "Chuyển thành học viên" : "Cấp quyền quản trị")</button>
+                }
+            }
+        </section>
+        <section class="admin-panel">
+            <h2>Trạng thái tài khoản</h2>
+            @if (Model.IsSelf)
+            {
+                <p>Bạn không thể tự khóa tài khoản của mình.</p>
+            }
+            else if (account.IsLocked)
+            {
+                <p>Tài khoản đang bị khóa nên không đăng nhập được. Tiến độ và bài nộp vẫn được giữ nguyên.</p>
+                using (Html.BeginForm("UserLock", "Admin", new { id = account.UserId }, FormMethod.Post, null))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="locked" value="false" />
+                    <button class="button button-outline" type="submit">Mở khóa tài khoản</button>
+                }
+            }
+            else
+            {
+                <p>Khóa để chặn đăng nhập. Nếu người này đang đăng nhập, họ bị đăng xuất ở lần tải trang tiếp theo. Dữ liệu không bị xóa.</p>
+                using (Html.BeginForm("UserLock", "Admin", new { id = account.UserId }, FormMethod.Post, new { data_confirm = "Khóa tài khoản " + account.Email + "?" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="locked" value="true" />
+                    <button class="button danger" type="submit">Khóa tài khoản</button>
+                }
+            }
+        </section>
+    </div>
+    <div class="section-title-row">
+        <h2>Tiến độ theo học phần</h2>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr><th>Học phần</th><th>Ngôn ngữ</th><th>Bài học hoàn thành</th><th>Bài tập</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var course in Model.Courses)
+                {
+                    <tr>
+                        <td><strong>@course.Course.Title</strong><small>@course.Course.Level</small></td>
+                        <td data-language="@course.Course.Language"><span class="language-badge">@course.Course.Language</span></td>
+                        <td>@course.CompletedLessons / @course.LessonCount</td>
+                        <td>@course.ExerciseCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="section-title-row">
+        <h2>Bài nộp gần đây</h2>
+        <span class="small muted">@Model.Recent.Count trên @Model.SubmissionCount bài</span>
+    </div>
+    @if (Model.Recent.Count == 0)
+    {
+        <div class="empty-card">
+            <h2>Chưa có bài nộp.</h2>
+            <p>Bài nộp của người này sẽ hiện ở đây, kèm kết quả chấm.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Bài tập</th><th>Thời gian</th><th>Trạng thái</th><th>Điểm</th><th><span class="sr-only">Chi tiết</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Recent)
+                    {
+                        <tr>
+                            <td><strong>@item.Exercise.Title</strong><small>#@item.SubmissionId · @item.Exercise.Lesson.Chapter.Course.Language</small></td>
+                            <td>@item.SubmittedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><span class="status-badge @JudgeStatus.Tone(item.Status)">@JudgeStatus.Label(item.Status)</span></td>
+                            <td>@(item.Score.HasValue ? item.Score.Value.ToString("0.##") : "—")</td>
+                            <td><a href="@Url.Action("Submission", "Progress", new { id = item.SubmissionId })">Xem code →</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

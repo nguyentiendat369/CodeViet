@@ -1882,6 +1882,7 @@ input::placeholder {
 }
 
 .table-wrap {
+    position: relative;
     width: 100%;
     overflow: auto;
     border: 1px solid var(--line);
@@ -4871,5 +4872,86 @@ input::placeholder {
     .test-io>div+div {
         border-left: 0;
         border-top: 1px solid var(--line);
+    }
+}
+
+.heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.heading-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.list-summary {
+    margin: -8px 0 12px;
+}
+
+.admin-panels {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px;
+    margin: 6px 0 34px;
+}
+
+.admin-panel {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 22px;
+    background: #fff;
+}
+
+.admin-panel h2 {
+    font-size: 19px;
+    font-weight: 650;
+}
+
+.admin-panel p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+
+.button.danger {
+    background: #fff;
+    color: #a2472b;
+    border-color: #e6c3b5;
+}
+
+.button.danger:hover {
+    background: #fbf0eb;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 22px;
+    font-size: 15px;
+    color: var(--muted);
+}
+
+.pagination a {
+    font-weight: 600;
+    color: #688142;
+}
+
+@media (max-width: 640px) {
+    .admin-panels {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-panel {
+        padding: 16px;
     }
 }

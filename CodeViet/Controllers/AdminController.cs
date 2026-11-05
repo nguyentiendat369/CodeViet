@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -329,6 +330,135 @@ namespace CodeViet.Controllers
             Db.SaveChanges();
             TempData["Success"] = "Đã lưu bộ kiểm thử.";
             return RedirectToAction("Tests", new { id = model.ExerciseId });
+        }
+
+        // User management. Accounts are locked rather than deleted, so their history stays. An administrator
+        // cannot lock or demote their own account; whoever acts is an active administrator, so the site always
+        // keeps at least one.
+        [ValidateInput(false)]
+        public ActionResult Users(string q, string role, string status, int page = 1)
+        {
+            const int pageSize = 20;
+            var text = (q ?? "").Trim();
+            var query = Db.Users.AsQueryable();
+            if (text.Length > 0)
+                query = query.Where(x => x.FullName.Contains(text) || x.Email.Contains(text));
+            if (role == "Admin" || role == "Student")
+                query = query.Where(x => x.Role == role);
+            if (status == "locked")
+                query = query.Where(x => x.IsLocked);
+            else if (status == "active")
+                query = query.Where(x => !x.IsLocked);
+            int total = query.Count();
+            int pages = Math.Max(1, (total + pageSize - 1) / pageSize);
+            page = Math.Min(Math.Max(page, 1), pages);
+            var weekAgo = DateTime.UtcNow.AddDays(-7);
+            return View(
+                new UserListPage
+                {
+                    Query = text,
+                    Role = role,
+                    Status = status,
+                    Page = page,
+                    Pages = pages,
+                    PageSize = pageSize,
+                    Total = total,
+                    AllUsers = Db.Users.Count(),
+                    Admins = Db.Users.Count(x => x.Role == "Admin"),
+                    Locked = Db.Users.Count(x => x.IsLocked),
+                    ActiveThisWeek = Db.Users.Count(x => x.LastLoginAt >= weekAgo),
+                    Rows = query
+                        .OrderByDescending(x => x.CreatedAt)
+                        .ThenByDescending(x => x.UserId)
+                        .Skip((page - 1) * pageSize)
+                        .Take(pageSize)
+                        .Select(x => new UserRow
+                        {
+                            UserId = x.UserId,
+                            FullName = x.FullName,
+                            Email = x.Email,
+                            Role = x.Role,
+                            IsLocked = x.IsLocked,
+                            CreatedAt = x.CreatedAt,
+                            LastLoginAt = x.LastLoginAt,
+                            CompletedLessons = Db.LessonProgress.Count(p => p.UserId == x.UserId && p.IsCompleted),
+                            Submissions = Db.Submissions.Count(s => s.UserId == x.UserId),
+                        })
+                        .ToList(),
+                }
+            );
+        }
+
+        // Named UserDetails because a method called User would hide Controller.User.
+        [ActionName("User")]
+        public ActionResult UserDetails(int id)
+        {
+            var account = Db.Users.Find(id);
+            if (account == null)
+                return HttpNotFound();
+            return View(
+                "User",
+                new UserDetailsPage
+                {
+                    Account = account,
+                    Courses = CourseCatalog.Summaries(Db, id),
+                    AcceptedExercises = Db
+                        .Submissions.Where(x =>
+                            x.UserId == id
+                            && x.Status == JudgeStatus.Accepted
+                            && x.Exercise.IsPublished
+                            && x.Exercise.Lesson.IsPublished
+                            && x.Exercise.Lesson.Chapter.IsPublished
+                            && x.Exercise.Lesson.Chapter.Course.IsPublished
+                        )
+                        .Select(x => x.ExerciseId)
+                        .Distinct()
+                        .Count(),
+                    SubmissionCount = Db.Submissions.Count(x => x.UserId == id),
+                    Recent = SubmissionHistory.Recent(Db, id, 15),
+                    IsSelf = account.Email == User.Identity.Name,
+                }
+            );
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult UserRole(int id, string role)
+        {
+            var account = Db.Users.Find(id);
+            if (account == null)
+                return HttpNotFound();
+            if (role != "Admin" && role != "Student")
+                TempData["Error"] = "Chọn vai trò quản trị viên hoặc học viên.";
+            else if (account.Email == User.Identity.Name)
+                TempData["Error"] = "Bạn không thể tự đổi vai trò của chính mình.";
+            else if (account.Role != role)
+            {
+                account.Role = role;
+                Db.SaveChanges();
+                AccountAccess.Forget(account.Email);
+                TempData["Success"] = account.FullName + (role == "Admin" ? " đã có quyền quản trị." : " đã chuyển thành học viên.");
+            }
+            return RedirectToAction("User", new { id });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult UserLock(int id, bool locked)
+        {
+            var account = Db.Users.Find(id);
+            if (account == null)
+                return HttpNotFound();
+            if (locked && account.Email == User.Identity.Name)
+                TempData["Error"] = "Bạn không thể tự khóa tài khoản của chính mình.";
+            else if (account.IsLocked != locked)
+            {
+                account.IsLocked = locked;
+                Db.SaveChanges();
+                AccountAccess.Forget(account.Email);
+                TempData["Success"] = locked
+                    ? "Đã khóa tài khoản " + account.Email + ". Nếu đang đăng nhập, người này bị đăng xuất ở lần tải trang tiếp theo."
+                    : "Đã mở khóa tài khoản " + account.Email + ".";
+            }
+            return RedirectToAction("User", new { id });
         }
 
         private void AddErrors(IEnumerable<RuleError> errors)

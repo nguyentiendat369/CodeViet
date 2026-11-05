@@ -16,6 +16,7 @@ namespace CodeViet.Services
 
         public sealed class Access
         {
+            public int UserId { get; set; }
             public string Role { get; set; }
             public bool IsLocked { get; set; }
         }
@@ -30,7 +31,7 @@ namespace CodeViet.Services
                 {
                     access = db.Users
                         .Where(x => x.Email == email)
-                        .Select(x => new Access { Role = x.Role, IsLocked = x.IsLocked })
+                        .Select(x => new Access { UserId = x.UserId, Role = x.Role, IsLocked = x.IsLocked })
                         .SingleOrDefault() ?? Missing;
                 }
                 HttpRuntime.Cache.Insert(Prefix + email, access, null, DateTime.UtcNow.AddSeconds(30), Cache.NoSlidingExpiration);

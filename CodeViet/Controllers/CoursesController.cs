@@ -17,7 +17,7 @@ namespace CodeViet.Controllers
             ViewBag.Languages = new[] { "C#", "Java" };
             var courses = CourseCatalog.Summaries(
                 Db,
-                Request.IsAuthenticated ? (int?)CurrentUser.UserId : null
+                Request.IsAuthenticated ? (int?)CurrentUserId : null
             );
             if (!string.IsNullOrEmpty(language))
                 courses = courses.Where(x => x.Course.Language == language).ToList();
@@ -52,7 +52,7 @@ namespace CodeViet.Controllers
             var completed = new HashSet<int>();
             if (Request.IsAuthenticated)
             {
-                int uid = CurrentUser.UserId;
+                int uid = CurrentUserId;
                 completed = new HashSet<int>(
                     Db.LessonProgress.Where(x =>
                             x.UserId == uid

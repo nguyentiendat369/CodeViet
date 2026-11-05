@@ -59,7 +59,7 @@ namespace CodeViet.Controllers
         // Learners open their own submissions; administrators also open any learner's from user management.
         public ActionResult Submission(int id)
         {
-            int uid = CurrentUser.UserId;
+            int uid = CurrentUserId;
             bool admin = User.IsInRole("Admin");
             var submission = Db
                 .Submissions.Include(x => x.Exercise.Lesson.Chapter.Course)
@@ -85,7 +85,7 @@ namespace CodeViet.Controllers
         // Polled by pages that show a submission the judge has not finished.
         public ActionResult SubmissionStatus(int id)
         {
-            int uid = CurrentUser.UserId;
+            int uid = CurrentUserId;
             bool admin = User.IsInRole("Admin");
             var submission = Db
                 .Submissions.Where(x => x.SubmissionId == id && (admin || x.UserId == uid))

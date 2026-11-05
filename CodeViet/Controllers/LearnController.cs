@@ -38,7 +38,7 @@ namespace CodeViet.Controllers
             var done = new HashSet<int>();
             if (Request.IsAuthenticated)
             {
-                int uid = CurrentUser.UserId;
+                int uid = CurrentUserId;
                 done = new HashSet<int>(
                     Db.LessonProgress.Where(x =>
                             x.UserId == uid
@@ -77,7 +77,7 @@ namespace CodeViet.Controllers
                 )
             )
                 return HttpNotFound();
-            int uid = CurrentUser.UserId;
+            int uid = CurrentUserId;
             var progress = Db.LessonProgress.Find(uid, id);
             if (progress == null)
             {

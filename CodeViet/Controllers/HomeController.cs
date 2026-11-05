@@ -12,7 +12,7 @@ namespace CodeViet.Controllers
         {
             var courses = CourseCatalog.Summaries(
                 Db,
-                Request.IsAuthenticated ? (int?)CurrentUser.UserId : null
+                Request.IsAuthenticated ? (int?)CurrentUserId : null
             );
             return View(
                 new HomeIndexModel

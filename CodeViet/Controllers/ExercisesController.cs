@@ -123,7 +123,7 @@ namespace CodeViet.Controllers
             var history = new System.Collections.Generic.List<Submission>();
             if (Request.IsAuthenticated)
             {
-                int uid = CurrentUser.UserId;
+                int uid = CurrentUserId;
                 history = Db
                     .Submissions.Where(x => x.UserId == uid && x.ExerciseId == id)
                     .OrderByDescending(x => x.SubmittedAt)
@@ -162,7 +162,7 @@ namespace CodeViet.Controllers
                 TempData["Error"] = "Nhập code hợp lệ, tối đa 20.000 ký tự, trước khi lưu bài nộp.";
                 return RedirectToAction("Details", new { id = model.ExerciseId });
             }
-            int uid = CurrentUser.UserId;
+            int uid = CurrentUserId;
             // One learner cannot fill the judge's queue.
             if (Db.Submissions.Count(x => x.UserId == uid && (x.Status == JudgeStatus.Waiting || x.Status == JudgeStatus.Judging)) >= 3)
             {
@@ -204,7 +204,7 @@ namespace CodeViet.Controllers
                 Response.StatusCode = 400;
                 return Json(new { error = "Nhập code hợp lệ, tối đa 20.000 ký tự, trước khi chạy thử." });
             }
-            int uid = CurrentUser.UserId;
+            int uid = CurrentUserId;
             // A new run replaces the learner's runs the judge has not started.
             Db.CodeRuns.RemoveRange(Db.CodeRuns.Where(x => x.UserId == uid && x.Status == JudgeStatus.Waiting));
             var run = new CodeRun
@@ -223,7 +223,7 @@ namespace CodeViet.Controllers
         [Authorize]
         public ActionResult RunResult(int id)
         {
-            int uid = CurrentUser.UserId;
+            int uid = CurrentUserId;
             var run = Db
                 .CodeRuns.Where(x => x.CodeRunId == id && x.UserId == uid)
                 .Select(x => new { x.Status, x.Message, x.ResultsJson })

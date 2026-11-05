@@ -16,7 +16,7 @@ using System.Linq;
 class BootstrapCheck {
     static void Expect(bool value, string message) { if (!value) throw new Exception(message); }
     static void Counts(CodeVietDb db) {
-        Expect(db.Courses.Count()==5 && db.Chapters.Count()==22 && db.Lessons.Count()==44 && db.Exercises.Count()==49 && db.TestCases.Count()==119, "Unexpected curriculum counts");
+        Expect(db.Courses.Count()==5 && db.Chapters.Count()==22 && db.Lessons.Count()==44 && db.Exercises.Count()==49 && db.TestCases.Count()==145 && db.TestCases.Count(x=>!x.IsSample)==96, "Unexpected curriculum counts");
         Expect(db.Users.Count()==2, "Unexpected seeded user count");
         Expect(db.Courses.Count(x=>x.Language=="Java")==1 && db.Courses.Count(x=>x.Language=="C#")==4, "Unexpected course languages");
     }
@@ -31,9 +31,19 @@ class BootstrapCheck {
         using(var db = new CodeVietDb()) {
             db.Database.Initialize(true); Counts(db);
             Expect(db.LessonProgress.Count()==1 && db.Submissions.Count()==1, "Restart changed learner data");
+            // A database from before the hidden tests: exercise 3 gets them; exercise 4 has a submission and stays as it is.
+            db.TestCases.RemoveRange(db.TestCases.Where(x=>!x.IsSample && (x.ExerciseId==3 || x.ExerciseId==4)));
+            db.Submissions.Add(new Submission {UserId=2, ExerciseId=4, SourceCode="// Authored bootstrap fixture", Status="AwaitingJudge", SubmittedAt=DateTime.UtcNow});
+            db.SaveChanges();
         }
-        Console.WriteLine("PASS fresh database: 5 courses, 22 chapters, 44 lessons, 49 exercises, 119 tests");
+        using(var db = new CodeVietDb()) {
+            db.Database.Initialize(true);
+            Expect(db.TestCases.Count(x=>x.ExerciseId==3 && !x.IsSample)==2, "Existing database did not get the hidden tests");
+            Expect(db.TestCases.Count(x=>x.ExerciseId==4 && !x.IsSample)==0, "Tests changed on an exercise with a submission");
+        }
+        Console.WriteLine("PASS fresh database: 5 courses, 22 chapters, 44 lessons, 49 exercises, 145 tests");
         Console.WriteLine("PASS reinitialization: no duplicate curriculum; progress and submission preserved");
+        Console.WriteLine("PASS upgrade: hidden tests added once, none on an exercise with a submission");
     }
 }
 '@
@@ -54,7 +64,7 @@ class BootstrapCheck {
     $bootstrapConfig.Save($bootstrapOutput + '.config')
     & $bootstrapOutput
     if ($LASTEXITCODE -ne 0) { throw 'Fresh database verification failed.' }
-    [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'last-bootstrap-check.json'), '{"fresh_database":true,"reinitialization":true,"learner_data_preserved":true}', (New-Object Text.UTF8Encoding $false))
+    [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'last-bootstrap-check.json'), '{"fresh_database":true,"reinitialization":true,"learner_data_preserved":true,"hidden_tests_upgrade":true}', (New-Object Text.UTF8Encoding $false))
 } finally {
     # Cleanup is limited to this invocation's GUID-named database and directory.
     if ($bootstrapDatabase -notmatch '^CodeVietMvc5Qa[a-f0-9]{12}$') { throw 'Unexpected test database name.' }

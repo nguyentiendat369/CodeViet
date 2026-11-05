@@ -366,6 +366,36 @@ admin.post('/Admin/User/' + admin_id, '/Admin/UserLock/' + admin_id, {'locked':'
 status, html, _ = admin.request('/Admin/User/' + admin_id)
 check('admin cannot demote or lock themselves', status == 200 and 'không thể tự khóa' in unescape(html) and admin.request('/Admin/Users')[0] == 200)
 
+# Basic C# exercises: correct code passes every test, and code that only prints the sample output does not.
+def submit(client, exercise_id, source):
+    status, _, _ = client.post('/bai-tap/%d' % exercise_id, '/Exercises/Submit', {'ExerciseId':exercise_id, 'SourceCode':source})
+    assert status == 302, ('submit', exercise_id, status)
+    path = re.search(r'href="(/Progress/Submission/\d+)"', client.request('/Progress')[1]).group(1)
+    return judged(client, path.replace('/Submission/', '/SubmissionStatus/'))
+read_int = 'int.Parse(Console.ReadLine())'
+read_two = 'int a = ' + read_int + '; int b = ' + read_int + '; '
+read_n = 'int n = ' + read_int + '; '
+basic_solutions = [
+    read_two + 'Console.WriteLine(a - b);',
+    read_two + 'Console.WriteLine(a * b);',
+    read_two + 'Console.WriteLine(a % b);',
+    read_n + 'Console.WriteLine(n % 2 == 0 ? "CHAN" : "LE");',
+    read_two + 'Console.WriteLine(Math.Max(a, b));',
+    read_n + 'Console.WriteLine(n >= 5 ? "DAT" : "CHUA DAT");',
+    read_n + 'for (int i = 1; i <= n; i++) Console.WriteLine(i);',
+    read_n + 'int sum = 0; for (int i = 1; i <= n; i++) sum += i; Console.WriteLine(sum);',
+    read_n + 'Console.WriteLine(n / 2);',
+    read_two + 'Console.WriteLine(Math.Max(Math.Max(a, b), ' + read_int + '));',
+    'int sum = 0; foreach (string part in Console.ReadLine().Split(\' \')) sum += int.Parse(part); Console.WriteLine(sum);',
+    'Console.WriteLine(Console.ReadLine().Length);',
+    read_two + 'Console.WriteLine(Cong(a, b));',
+]
+for exercise_id, body in zip(course_exercises[1][2:], basic_solutions):
+    state = submit(student, exercise_id, 'using System; class Program { static int Cong(int a, int b) { return a + b; } static void Main() { ' + body + ' } }')
+    sample = unescape(re.search(r'<h3>ĐẦU RA</h3><pre>(.*?)</pre>', student.request('/bai-tap/%d' % exercise_id)[1], re.S).group(1)).replace('\r', '')
+    printed = submit(student, exercise_id, 'class Program { static void Main() { System.Console.Write("' + sample.replace('\n', '\\n') + '"); } }')
+    check('exercise %d accepts correct code and rejects the printed sample' % exercise_id, state['status'] == 'Accepted' and state['score'] == 100 and printed['status'] == 'WrongAnswer')
+
 status, sql, _ = admin.request('/Admin/Schema')
 check('admin schema export', status == 200 and 'CREATE TABLE' in sql.upper() and '[dbo].[Users]' in sql and '[dbo].[Courses]' in sql and '[CourseId]' in sql and '[Language]' in sql and '[ReferenceNote]' in sql)
 database = Path(__file__).resolve().parents[1] / 'Database'

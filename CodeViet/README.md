@@ -11,7 +11,7 @@ Có thể chạy trực tiếp trong PowerShell bằng `powershell -ExecutionPol
 
 4. Địa chỉ cấu hình: **http://localhost:5085/**.
 
-Lần chạy đầu ứng dụng tạo CSDL **riêng** `CodeVietMvc5` nếu chưa có, cùng 5 học phần, 22 chương, 44 bài học, 49 bài tập, 119 test và 2 tài khoản mẫu. Với CSDL của bản trước, bộ khởi tạo bổ sung bảng học phần, gắn 5 chương cũ vào C# cơ bản rồi thêm các học phần mở rộng. Bản Java bổ sung trường ngôn ngữ và thông tin nguồn tham khảo; các học phần cũ được gắn ngôn ngữ C#. Tài khoản, ID bài học/bài tập cũ, tiến độ và bài nộp được giữ lại. Việc thêm nội dung dùng slug học phần làm định danh, nên khởi động lại không tạo bản sao. Thư mục `packages/` không nằm trong Git; với bản clone mới, Visual Studio tự phục hồi các phiên bản khai báo trong `packages.config` khi build (hoặc chạy `nuget restore CodeViet.sln` trước khi dùng `Start-CodeViet.ps1`).
+Lần chạy đầu ứng dụng tạo CSDL **riêng** `CodeVietMvc5` nếu chưa có, cùng 5 học phần, 22 chương, 44 bài học, 49 bài tập, 145 test và 2 tài khoản mẫu. Với CSDL của bản trước, bộ khởi tạo bổ sung bảng học phần, gắn 5 chương cũ vào C# cơ bản rồi thêm các học phần mở rộng. Bản Java bổ sung trường ngôn ngữ và thông tin nguồn tham khảo; các học phần cũ được gắn ngôn ngữ C#. Tài khoản, ID bài học/bài tập cũ, tiến độ và bài nộp được giữ lại. Việc thêm nội dung dùng slug học phần làm định danh, nên khởi động lại không tạo bản sao. Thư mục `packages/` không nằm trong Git; với bản clone mới, Visual Studio tự phục hồi các phiên bản khai báo trong `packages.config` khi build (hoặc chạy `nuget restore CodeViet.sln` trước khi dùng `Start-CodeViet.ps1`).
 
 Nếu dùng tên SQL Server khác, sửa `Data Source` trong chuỗi kết nối. Không cần API bên ngoài hoặc kết nối Internet để dùng giao diện.
 
@@ -38,6 +38,7 @@ Các tài khoản này phục vụ demo cục bộ. Đổi thông tin khởi t�
 - Quản trị thêm/sửa/ẩn học phần, chương, bài học và bài tập; thêm/sửa test mẫu hoặc test ẩn.
 - Quản lý người dùng tại `/Admin/Users`: tìm theo tên hoặc email, lọc theo vai trò và trạng thái, xem tiến độ và bài nộp (kể cả code) của từng người, khóa hoặc mở khóa tài khoản, đổi vai trò. Tài khoản chỉ bị khóa chứ không xóa, để giữ lịch sử học. Quản trị viên không tự khóa hay tự hạ quyền mình, nên website luôn còn ít nhất một quản trị viên.
 - Bài tập mới chỉ xuất bản sau khi có test. Test của bài đã có bài nộp được khóa để giữ ổn định.
+- Mọi bài tập có dữ liệu đầu vào đều có test ẩn, nên code chỉ in sẵn kết quả mẫu không đạt.
 - Xuất SQL tạo schema tại `/Admin/Schema` khi đăng nhập quản trị; bản SQL đã xuất nằm trong `Database/`.
 
 ## Phần chạy và chấm code
@@ -87,7 +88,7 @@ Khi ứng dụng và máy chấm đang chạy, dùng Python 3:
 python Tests/smoke.py
 ```
 
-Script kiểm tra các trang, đăng ký, đăng nhập, chặn quyền quản trị của học viên, chống CSRF, lưu tiến độ, lưu code có ký tự HTML, quyền sở hữu bài nộp, tìm kiếm, chạy thử và chấm code (gồm cả việc sandbox chặn mạng, file, tiến trình và vòng lặp vô hạn), quản lý người dùng (đổi vai trò và khóa tài khoản có hiệu lực ngay, không thể tự khóa mình) và các view quản trị. Nó tạo tài khoản kiểm thử có tiền tố `qa-`; bản ghi của lần kiểm thử có thể được dọn bằng script `Tests/cleanup-smoke.ps1` với nonce được in cuối kết quả. Bản kiểm tra đã chạy được lưu trong `Tests/last-run.json`.
+Script kiểm tra các trang, đăng ký, đăng nhập, chặn quyền quản trị của học viên, chống CSRF, lưu tiến độ, lưu code có ký tự HTML, quyền sở hữu bài nộp, tìm kiếm, chạy thử và chấm code (gồm cả việc sandbox chặn mạng, file, tiến trình và vòng lặp vô hạn), quản lý người dùng (đổi vai trò và khóa tài khoản có hiệu lực ngay, không thể tự khóa mình), các bài C# cơ bản (code đúng đạt mọi test, code chỉ in kết quả mẫu không đạt) và các view quản trị. Nó tạo tài khoản kiểm thử có tiền tố `qa-`; bản ghi của lần kiểm thử có thể được dọn bằng script `Tests/cleanup-smoke.ps1` với nonce được in cuối kết quả. Bản kiểm tra đã chạy được lưu trong `Tests/last-run.json`.
 
 Script cũng kiểm tra danh mục học phần, bộ lọc bài tập, điều hướng không vượt sang học phần khác và tiến độ từng học phần độc lập. Có thể kiểm tra các ví dụ của 18 bài C# mở rộng và 16 bài Java bằng:
 
@@ -114,7 +115,7 @@ Nội dung tiếng Việt, ví dụ và bài tập được viết riêng cho Co
 
 `powershell -File Tests/verify-bootstrap.ps1` kiểm tra cài mới trên một CSDL tạm có tên `CodeVietMvc5Qa` kèm mã ngẫu nhiên, sau đó chạy lại bộ khởi tạo và xác nhận dữ liệu học viên vẫn còn. Script tự dọn đúng CSDL tạm và thư mục kiểm thử của lần chạy.
 
-Bộ khởi tạo tùy chỉnh thực hiện nâng cấp schema và thêm nội dung trong transaction có khóa ứng dụng SQL Server. Nó không dùng `DropCreateDatabaseIfModelChanges`. Với CSDL đã có, metadata EF cũ không được dùng để tự xóa/tạo lại bảng; phiên bản schema do ứng dụng quản lý. Nếu bạn thay đổi entity trong các giai đoạn sau, cần viết nâng cấp tương ứng hoặc thiết lập EF Migrations rõ ràng, không đổi initializer sang chế độ xóa CSDL.
+Bộ khởi tạo tùy chỉnh thực hiện nâng cấp schema và thêm nội dung trong transaction có khóa ứng dụng SQL Server. Nó không dùng `DropCreateDatabaseIfModelChanges`. Với CSDL đã có, metadata EF cũ không được dùng để tự xóa/tạo lại bảng; phiên bản schema do ứng dụng quản lý. Test ẩn của các bài C# cơ bản cũng được thêm khi khởi động; bài đã có bài nộp hoặc đã được sửa đề giữ nguyên bộ test. Nếu bạn thay đổi entity trong các giai đoạn sau, cần viết nâng cấp tương ứng hoặc thiết lập EF Migrations rõ ràng, không đổi initializer sang chế độ xóa CSDL.
 
 ## Tham khảo cấu trúc
 

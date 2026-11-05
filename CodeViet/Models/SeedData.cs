@@ -8,6 +8,65 @@ namespace CodeViet.Models
 {
     public static class SeedData
     {
+        private static readonly string[] ExerciseTitles =
+        {
+            "In lời chào",
+            "Tính tổng hai số",
+            "Tính hiệu hai số",
+            "Diện tích hình chữ nhật",
+            "Chia lấy dư",
+            "Kiểm tra số chẵn",
+            "Số lớn hơn",
+            "Xếp loại điểm",
+            "In dãy số",
+            "Tổng từ 1 đến n",
+            "Đếm số chẵn",
+            "Tìm số lớn nhất",
+            "Tổng phần tử mảng",
+            "Độ dài chuỗi",
+            "Viết hàm tính tổng",
+        };
+
+        private static readonly string[] Statements =
+        {
+            "Không có dữ liệu đầu vào. In chính xác dòng: Hello CodeViet!",
+            "Nhập hai số nguyên a và b trên hai dòng. In ra tổng a + b.",
+            "Nhập hai số nguyên a và b trên hai dòng. In ra hiệu a - b.",
+            "Nhập chiều dài và chiều rộng là hai số nguyên dương trên hai dòng. In diện tích hình chữ nhật.",
+            "Nhập a và b trên hai dòng, với b khác 0. In phần dư của a chia b.",
+            "Nhập một số nguyên n. In CHAN nếu n chẵn, ngược lại in LE.",
+            "Nhập hai số nguyên a và b trên hai dòng. In số lớn hơn.",
+            "Nhập điểm nguyên từ 0 đến 10. In DAT nếu điểm từ 5 trở lên, ngược lại in CHUA DAT.",
+            "Nhập số nguyên n từ 1 đến 100. In các số từ 1 đến n, mỗi số trên một dòng.",
+            "Nhập số nguyên n từ 1 đến 10000. In tổng các số từ 1 đến n.",
+            "Nhập số nguyên n từ 1 đến 10000. In số lượng số chẵn trong đoạn từ 1 đến n.",
+            "Nhập ba số nguyên trên ba dòng. In số lớn nhất.",
+            "Nhập một dòng chứa các số nguyên ngăn bởi khoảng trắng. In tổng các số.",
+            "Nhập một dòng văn bản. In số ký tự trong chuỗi, tính cả khoảng trắng.",
+            "Nhập hai số nguyên trên hai dòng. Viết hàm Cong nhận hai số và trả về tổng. In kết quả gọi hàm.",
+        };
+
+        // Input, then expected output, of each hidden test for the exercise at the same index. Without them,
+        // code that only prints the sample output is accepted. "In lời chào" takes no input and needs none.
+        private static readonly string[][] HiddenTests =
+        {
+            null,
+            new[] { "-2\n7", "5", "0\n0", "0" },
+            new[] { "2\n7", "-5", "-4\n-10", "6" },
+            new[] { "1\n1", "1", "12\n10", "120" },
+            new[] { "10\n5", "0", "3\n8", "3" },
+            new[] { "-3", "LE", "0", "CHAN" },
+            new[] { "3\n8", "8", "-5\n-5", "-5" },
+            new[] { "5", "DAT", "4", "CHUA DAT" },
+            new[] { "1", "1", "5", "1\n2\n3\n4\n5" },
+            new[] { "1", "1", "10000", "50005000" },
+            new[] { "1", "0", "10000", "5000" },
+            new[] { "12\n7\n1", "12", "-8\n-5\n-2", "-2" },
+            new[] { "7", "7", "-5 10 -3 8", "10" },
+            new[] { "Hoc C# moi ngay", "15", "Xin chào Việt Nam", "17" },
+            new[] { "-7\n2", "-5", "0\n0", "0" },
+        };
+
         public static void SeedBaseline(CodeVietDb db)
         {
             var basic = CurriculumBootstrap.NewCourse(CurriculumData.BasicCourse());
@@ -119,44 +178,8 @@ namespace CodeViet.Models
                 db.Lessons.Add(lesson);
             }
             db.SaveChanges();
-            string[] exerciseTitles =
-            {
-                "In lời chào",
-                "Tính tổng hai số",
-                "Tính hiệu hai số",
-                "Diện tích hình chữ nhật",
-                "Chia lấy dư",
-                "Kiểm tra số chẵn",
-                "Số lớn hơn",
-                "Xếp loại điểm",
-                "In dãy số",
-                "Tổng từ 1 đến n",
-                "Đếm số chẵn",
-                "Tìm số lớn nhất",
-                "Tổng phần tử mảng",
-                "Độ dài chuỗi",
-                "Viết hàm tính tổng",
-            };
             // Index (0-based) into lessonEntities for each exercise.
             int[] lessonIndexes = { 0, 1, 2, 2, 3, 4, 4, 4, 5, 5, 5, 6, 6, 7, 8 };
-            string[] statements =
-            {
-                "Không có dữ liệu đầu vào. In chính xác dòng: Hello CodeViet!",
-                "Nhập hai số nguyên a và b trên hai dòng. In ra tổng a + b.",
-                "Nhập hai số nguyên a và b trên hai dòng. In ra hiệu a - b.",
-                "Nhập chiều dài và chiều rộng là hai số nguyên dương trên hai dòng. In diện tích hình chữ nhật.",
-                "Nhập a và b trên hai dòng, với b khác 0. In phần dư của a chia b.",
-                "Nhập một số nguyên n. In CHAN nếu n chẵn, ngược lại in LE.",
-                "Nhập hai số nguyên a và b trên hai dòng. In số lớn hơn.",
-                "Nhập điểm nguyên từ 0 đến 10. In DAT nếu điểm từ 5 trở lên, ngược lại in CHUA DAT.",
-                "Nhập số nguyên n từ 1 đến 100. In các số từ 1 đến n, mỗi số trên một dòng.",
-                "Nhập số nguyên n từ 1 đến 10000. In tổng các số từ 1 đến n.",
-                "Nhập số nguyên n từ 1 đến 10000. In số lượng số chẵn trong đoạn từ 1 đến n.",
-                "Nhập ba số nguyên trên ba dòng. In số lớn nhất.",
-                "Nhập một dòng chứa các số nguyên ngăn bởi khoảng trắng. In tổng các số.",
-                "Nhập một dòng văn bản. In số ký tự trong chuỗi, tính cả khoảng trắng.",
-                "Nhập hai số nguyên trên hai dòng. Viết hàm Cong nhận hai số và trả về tổng. In kết quả gọi hàm.",
-            };
             string[] inputs =
             {
                 "",
@@ -194,13 +217,13 @@ namespace CodeViet.Models
                 "10",
             };
             var exerciseEntities = new List<Exercise>();
-            for (int i = 0; i < exerciseTitles.Length; i++)
+            for (int i = 0; i < ExerciseTitles.Length; i++)
             {
                 var exercise = new Exercise
                 {
-                    Title = exerciseTitles[i],
+                    Title = ExerciseTitles[i],
                     LessonId = lessonEntities[lessonIndexes[i]].LessonId,
-                    Statement = statements[i],
+                    Statement = Statements[i],
                     TimeLimitMs = 2000,
                     MemoryLimitMb = 128,
                     IsPublished = true,
@@ -222,28 +245,40 @@ namespace CodeViet.Models
                         SortOrder = 1,
                     }
                 );
-            // Extra hidden tests for "Tính tổng hai số".
-            int sumExerciseId = exerciseEntities[1].ExerciseId;
-            db.TestCases.Add(
-                new TestCase
-                {
-                    ExerciseId = sumExerciseId,
-                    InputData = "-2\n7",
-                    ExpectedOutput = "5",
-                    IsSample = false,
-                    SortOrder = 2,
-                }
-            );
-            db.TestCases.Add(
-                new TestCase
-                {
-                    ExerciseId = sumExerciseId,
-                    InputData = "0\n0",
-                    ExpectedOutput = "0",
-                    IsSample = false,
-                    SortOrder = 3,
-                }
-            );
+            db.SaveChanges();
+        }
+
+        // Runs at every start, on new and existing databases. An exercise an administrator has reworded keeps
+        // its own tests, and so does one with submissions: tests that have graded a submission do not change.
+        public static void AddBasicHiddenTests(CodeVietDb db)
+        {
+            string course = CurriculumData.BasicCourse().Slug;
+            var exercises = db
+                .Exercises.Where(x =>
+                    x.Lesson.Chapter.Course.Slug == course
+                    && !db.TestCases.Any(t => t.ExerciseId == x.ExerciseId && !t.IsSample)
+                    && !db.Submissions.Any(s => s.ExerciseId == x.ExerciseId)
+                )
+                .Select(x => new { x.ExerciseId, x.Title, x.Statement })
+                .ToList();
+            foreach (var exercise in exercises)
+            {
+                int index = Array.IndexOf(ExerciseTitles, exercise.Title);
+                if (index < 0 || HiddenTests[index] == null || Statements[index] != exercise.Statement)
+                    continue;
+                int order = db.TestCases.Where(x => x.ExerciseId == exercise.ExerciseId).Max(x => x.SortOrder);
+                for (int i = 0; i < HiddenTests[index].Length; i += 2)
+                    db.TestCases.Add(
+                        new TestCase
+                        {
+                            ExerciseId = exercise.ExerciseId,
+                            InputData = HiddenTests[index][i],
+                            ExpectedOutput = HiddenTests[index][i + 1],
+                            IsSample = false,
+                            SortOrder = ++order,
+                        }
+                    );
+            }
             db.SaveChanges();
         }
     }

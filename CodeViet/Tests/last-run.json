@@ -1,5 +1,5 @@
 {
-  "passed": 156,
+  "passed": 169,
   "checks": [
     "public page /",
     "public page /Courses",
@@ -155,9 +155,22 @@
     "locked account cannot sign in",
     "unlocked account signs in again",
     "admin cannot demote or lock themselves",
+    "exercise 3 accepts correct code and rejects the printed sample",
+    "exercise 4 accepts correct code and rejects the printed sample",
+    "exercise 5 accepts correct code and rejects the printed sample",
+    "exercise 6 accepts correct code and rejects the printed sample",
+    "exercise 7 accepts correct code and rejects the printed sample",
+    "exercise 8 accepts correct code and rejects the printed sample",
+    "exercise 9 accepts correct code and rejects the printed sample",
+    "exercise 10 accepts correct code and rejects the printed sample",
+    "exercise 11 accepts correct code and rejects the printed sample",
+    "exercise 12 accepts correct code and rejects the printed sample",
+    "exercise 13 accepts correct code and rejects the printed sample",
+    "exercise 14 accepts correct code and rejects the printed sample",
+    "exercise 15 accepts correct code and rejects the printed sample",
     "admin schema export",
     "guest cannot export schema"
   ],
-  "nonce": "05145f13da05",
-  "test_email": "qa-05145f13da05@codeviet.local"
+  "nonce": "62668d483fd8",
+  "test_email": "qa-62668d483fd8@codeviet.local"
 }

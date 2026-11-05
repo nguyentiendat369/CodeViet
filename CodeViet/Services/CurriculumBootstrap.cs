@@ -29,6 +29,7 @@ IF @result < 0 THROW 51000, 'Cannot acquire CodeViet curriculum upgrade lock.', 
                 else
                     CurriculumBootstrap.UpgradeSchema(db);
                 CurriculumBootstrap.SeedAdditionalCourses(db);
+                SeedData.AddBasicHiddenTests(db);
                 db.Database.ExecuteSqlCommand(
                     @"IF OBJECT_ID(N'dbo.CodeVietSchemaVersions', N'U') IS NULL
 CREATE TABLE dbo.CodeVietSchemaVersions (Version int NOT NULL CONSTRAINT PK_CodeVietSchemaVersions PRIMARY KEY, AppliedAtUtc datetime2 NOT NULL);
